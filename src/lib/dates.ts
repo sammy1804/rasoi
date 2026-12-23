@@ -46,6 +46,12 @@ export function fmtLongDate(s: ISODate): string {
   return `${WEEKDAY_NAMES[weekdayOf(s)]}, ${d.getDate()} ${d.toLocaleString('en-GB', { month: 'long' })}`
 }
 
+/** "Wednesday 23 Dec": long enough to read at a glance, short enough not to wrap. */
+export function fmtHomeDate(s: ISODate): string {
+  const d = fromISO(s)
+  return `${WEEKDAY_NAMES[weekdayOf(s)]} ${d.getDate()} ${d.toLocaleString('en-GB', { month: 'short' })}`
+}
+
 export function fmtShortDate(s: ISODate): string {
   const d = fromISO(s)
   return `${d.getDate()} ${d.toLocaleString('en-GB', { month: 'short' })}`

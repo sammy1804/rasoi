@@ -39,6 +39,7 @@ export function ProgressScreen() {
   const canMeals = isMine || sh.mealCompletion || sh.fullLog
   const canFoods = isMine || sh.fullLog
   const [trendMetric, setTrendMetric] = useState<'protein' | 'kcal' | 'steps'>('protein')
+  const [tab, setTab] = useState<'overview' | 'food' | 'move' | 'body'>('overview')
   const stepGoal = who.profile.stepGoal ?? 8000
   const usual = usualActiveKcal(who.profile)
 
@@ -110,175 +111,202 @@ export function ProgressScreen() {
         </div>
       </header>
 
-      {r.loggedDays === 0 ? (
-        <div className="mt-4 rounded-3xl border border-dashed border-line px-6 py-10 text-center">
-          <p className="font-semibold">No meals logged this week{isMine ? '' : ` for ${nameOf(who.userId)}`}</p>
-          <p className="mt-1 text-sm text-ink-mute">Your review fills in as you tick things off on the Home tab.</p>
-        </div>
-      ) : (
-        <motion.div key={`${weekStart}${whoId}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 space-y-3">
-          <div className="grid grid-cols-2 gap-2">
-            {canCal && <Tile label="Avg calories" value={fmtNum(r.avgKcal)} sub={`target ${fmtNum(who.profile.calorieTarget)}${adjusts ? ', moves with activity' : ''}`} />}
-            {canPro && <Tile label="Avg protein" value={`${Math.round(r.avgProtein)} g`} sub={`target ${who.profile.proteinMin}–${who.profile.proteinTarget} g`} />}
-            {canPro && <Tile label="Protein days" value={`${r.proteinDays} / ${r.loggedDays}`} sub={`days at ${who.profile.proteinMin} g or more`} />}
-            {canMeals && <Tile label="Meals completed" value={`${r.mealsCompleted}`} sub={`of ${r.mealsPossible} so far`} />}
-            {canMeals && (
-              <Tile
-                label="Most skipped"
-                value={r.mostSkipped ? SLOT_META[r.mostSkipped.slot].label : 'None'}
-                sub={r.mostSkipped ? `${r.mostSkipped.count} item${r.mostSkipped.count > 1 ? 's' : ''} skipped` : 'nothing skipped'}
+      <Segmented
+        size="sm"
+        className="sticky top-[max(8px,env(safe-area-inset-top))] z-10 mt-4 shadow-soft"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'overview', label: 'Overview' },
+          { value: 'food', label: 'Food' },
+          { value: 'move', label: 'Movement' },
+          { value: 'body', label: 'Body' },
+        ]}
+      />
+
+      <motion.div key={`${weekStart}${whoId}${tab}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className="mt-4 space-y-3">
+        {tab === 'body' ? (
+          isMine ? (
+            <WeightCard member={me} logs={Object.values(db.weightLogs).filter((w) => w.userId === me.userId)} />
+          ) : (
+            <p className="flex items-center gap-2 rounded-2xl bg-sand px-4 py-3 text-[13px] text-ink-soft">
+              <Lock size={13} /> Weight is only ever visible to the person who logs it.
+            </p>
+          )
+        ) : tab === 'move' ? (
+          !canCal ? (
+            <Private name={nameOf(who.userId)} />
+          ) : r.movementDays === 0 ? (
+            <Empty title="No movement logged this week" sub="Add steps and workouts from the movement card on Home. Your calorie target follows them." />
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <Tile big label="Avg steps" value={fmtNum(r.avgSteps)} sub={`${r.stepGoalDays} of ${r.movementDays} days at ${fmtNum(stepGoal)}+`} dot="bg-chart-2" bars={r.daily.map((d) => ({ v: d.steps, on: d.steps > 0 }))} goal={stepGoal} barClass="bg-chart-2" />
+                <Tile big label="Workouts" value={`${r.workouts}`} sub={`${fmtNum(r.workoutMinutes)} min · ≈ ${fmtNum(r.avgActive)} kcal active a day`} dot="bg-chart-3" bars={r.daily.map((d) => ({ v: d.active, on: d.active > 0 }))} goal={usual} barClass="bg-chart-3" />
+              </div>
+              <DailyBars title="Steps per day" testId="chart-steps" days={r.daily.map((d) => ({ value: d.steps, logged: d.steps > 0 }))} target={stepGoal} unit="steps" barClass="bg-chart-2" />
+              <DailyBars
+                title="Calories burned by moving"
+                testId="chart-active"
+                days={r.daily.map((d) => ({ value: d.active, logged: d.active > 0 }))}
+                target={usual}
+                unit="kcal"
+                barClass="bg-chart-3"
+                footer={`Steps plus workouts, above resting. The dashed line is the usual day your ${fmtNum(who.profile.calorieTarget)} kcal target assumes. Estimates.`}
+              />
+            </>
+          )
+        ) : r.loggedDays === 0 ? (
+          <Empty title={`No meals logged this week${isMine ? '' : ` for ${nameOf(who.userId)}`}`} sub="Your review fills in as you tick things off on the Home tab." />
+        ) : tab === 'overview' ? (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              {canCal && <Tile big label="Avg calories" value={fmtNum(r.avgKcal)} sub={`target ${fmtNum(who.profile.calorieTarget)}${adjusts ? ', moves with activity' : ''}`} dot="bg-ink" bars={r.daily.map((d) => ({ v: d.kcal, on: d.logged }))} goal={who.profile.calorieTarget} barClass="bg-ink/80" />}
+              {canPro && <Tile big label="Avg protein" value={`${Math.round(r.avgProtein)} g`} sub={`target ${who.profile.proteinMin}–${who.profile.proteinTarget} g`} dot="bg-clay" bars={r.daily.map((d) => ({ v: d.protein, on: d.logged }))} goal={who.profile.proteinTarget} barClass="bg-chart-1" />}
+              {canPro && <Tile label="Protein days" value={`${r.proteinDays} / ${r.loggedDays}`} sub={`days at ${who.profile.proteinMin} g or more`} />}
+              {canMeals && <Tile label="Meals completed" value={`${r.mealsCompleted}`} sub={`of ${r.mealsPossible} so far`} />}
+            </div>
+            {canMeals && <MealGrid grid={r.slotGrid} />}
+            {isMine && together && (
+              <LineChart
+                title="Both of you · protein"
+                testId="chart-together"
+                labels={WEEKDAY_SHORT.map((d) => d.charAt(0))}
+                series={together}
+                refLine={100}
+                refLabel="100% of own target"
+                format={(v) => `${Math.round(v)}%`}
+                footer="Each line is protein as a % of that person’s own target, so different goals compare fairly."
               />
             )}
-            {canFoods && <Tile label="Veg variety" value={`${r.veg.length}`} sub={`different vegetables${r.fruit.length ? ` · ${r.fruit.length} fruits` : ''}`} />}
-            {canCal && r.movementDays > 0 && <Tile label="Avg steps" value={fmtNum(r.avgSteps)} sub={`${r.stepGoalDays} of ${r.movementDays} days at ${fmtNum(stepGoal)}+`} />}
-            {canCal && r.movementDays > 0 && <Tile label="Workouts" value={`${r.workouts}`} sub={`${fmtNum(r.workoutMinutes)} min · about ${fmtNum(r.avgActive)} kcal active a day`} />}
-          </div>
-
-          {canCal && (
-            <DailyBars
-              title="Calories per day"
-              testId="chart-kcal"
-              days={r.daily.map((d) => ({ value: d.kcal, logged: d.logged }))}
-              target={who.profile.calorieTarget}
-              band={[0.9, 1.1]}
-              targets={adjusts ? r.daily.map((d) => d.target) : undefined}
-              unit="kcal"
-              barClass="bg-ink/80"
-              footer={adjusts ? 'Each day’s target follows how active that day was, so the line moves. Solid bars landed within 10% of it.' : undefined}
-            />
-          )}
-          {canCal && r.movementDays > 0 && (
-            <DailyBars
-              title="Steps per day"
-              testId="chart-steps"
-              days={r.daily.map((d) => ({ value: d.steps, logged: d.steps > 0 }))}
-              target={stepGoal}
-              unit="steps"
-              barClass="bg-chart-2"
-            />
-          )}
-          {canCal && r.movementDays > 0 && (
-            <DailyBars
-              title="Calories burned by moving"
-              testId="chart-active"
-              days={r.daily.map((d) => ({ value: d.active, logged: d.active > 0 }))}
-              target={usual}
-              unit="kcal"
-              barClass="bg-chart-3"
-              footer={`Steps plus workouts, above resting. The dashed line is the usual day your ${fmtNum(who.profile.calorieTarget)} kcal target assumes. Estimates.`}
-            />
-          )}
-          {canPro && (
-            <DailyBars
-              title="Protein per day"
-              testId="chart-protein"
-              days={r.daily.map((d) => ({ value: d.protein, logged: d.logged }))}
-              target={who.profile.proteinTarget}
-              marker={who.profile.proteinMin}
-              unit="g"
-              barClass="bg-chart-1"
-            />
-          )}
-          {canMeals && <MealGrid grid={r.slotGrid} />}
-          {(isMine || (sh.calories && sh.protein)) && <MacroBar protein={r.avgProtein} carbs={r.avgCarbs} fat={r.avgFat} />}
-          {isMine && together && (
-            <LineChart
-              title="Both of you · protein"
-              testId="chart-together"
-              labels={WEEKDAY_SHORT.map((d) => d.charAt(0))}
-              series={together}
-              refLine={100}
-              refLabel="100% of own target"
-              format={(v) => `${Math.round(v)}%`}
-              footer="Each line is protein as a % of that person’s own target, so different goals compare fairly."
-            />
-          )}
-          {canPro && trend && (
-            <div>
-              <Segmented
-                size="sm"
-                className="mb-2"
-                value={trendMetric}
-                onChange={setTrendMetric}
-                options={[
-                  { value: 'protein', label: 'Protein' },
-                  ...(canCal ? [{ value: 'kcal' as const, label: 'Calories' }] : []),
-                  ...(canCal && trend.steps.some((x) => x !== null) ? [{ value: 'steps' as const, label: 'Steps' }] : []),
-                ]}
+            {canPro && trend && (
+              <div>
+                <Segmented
+                  size="sm"
+                  className="mb-2"
+                  value={trendMetric}
+                  onChange={setTrendMetric}
+                  options={[
+                    { value: 'protein', label: 'Protein' },
+                    ...(canCal ? [{ value: 'kcal' as const, label: 'Calories' }] : []),
+                    ...(canCal && trend.steps.some((x) => x !== null) ? [{ value: 'steps' as const, label: 'Steps' }] : []),
+                  ]}
+                />
+                <LineChart
+                  title="Last 4 weeks · daily average"
+                  testId="chart-trend"
+                  labels={trend.labels}
+                  series={[
+                    trendMetric === 'protein'
+                      ? { name: 'Protein', values: trend.protein, color: 'rgb(var(--c1))' }
+                      : trendMetric === 'kcal'
+                        ? { name: 'Calories', values: trend.kcal, color: 'rgb(var(--ink))' }
+                        : { name: 'Steps', values: trend.steps, color: 'rgb(var(--c2))' },
+                  ]}
+                  refLine={trendMetric === 'protein' ? who.profile.proteinMin : trendMetric === 'kcal' ? who.profile.calorieTarget : stepGoal}
+                  refLabel={trendMetric === 'protein' ? `${who.profile.proteinMin} g` : trendMetric === 'kcal' ? `${fmtNum(who.profile.calorieTarget)} kcal` : `${fmtNum(stepGoal)} steps`}
+                  format={(v) => (trendMetric === 'protein' ? `${Math.round(v)} g` : trendMetric === 'kcal' ? `${fmtNum(v)} kcal` : `${fmtNum(v)} steps`)}
+                />
+              </div>
+            )}
+            {!isMine && !(canCal || canPro || canMeals) && <Private name={nameOf(who.userId)} />}
+          </>
+        ) : (
+          <>
+            {canCal && (
+              <DailyBars
+                title="Calories per day"
+                testId="chart-kcal"
+                days={r.daily.map((d) => ({ value: d.kcal, logged: d.logged }))}
+                target={who.profile.calorieTarget}
+                band={[0.9, 1.1]}
+                targets={adjusts ? r.daily.map((d) => d.target) : undefined}
+                unit="kcal"
+                barClass="bg-ink/80"
+                footer={adjusts ? 'Each day’s target follows how active that day was, so the line moves. Solid bars landed within 10% of it.' : undefined}
               />
-              <LineChart
-                title="Last 4 weeks · daily average"
-                testId="chart-trend"
-                labels={trend.labels}
-                series={[
-                  trendMetric === 'protein'
-                    ? { name: 'Protein', values: trend.protein, color: 'rgb(var(--c1))' }
-                    : trendMetric === 'kcal'
-                      ? { name: 'Calories', values: trend.kcal, color: 'rgb(var(--ink))' }
-                      : { name: 'Steps', values: trend.steps, color: 'rgb(var(--c2))' },
-                ]}
-                refLine={trendMetric === 'protein' ? who.profile.proteinMin : trendMetric === 'kcal' ? who.profile.calorieTarget : stepGoal}
-                refLabel={trendMetric === 'protein' ? `${who.profile.proteinMin} g` : trendMetric === 'kcal' ? `${fmtNum(who.profile.calorieTarget)} kcal` : `${fmtNum(stepGoal)} steps`}
-                format={(v) => (trendMetric === 'protein' ? `${Math.round(v)} g` : trendMetric === 'kcal' ? `${fmtNum(v)} kcal` : `${fmtNum(v)} steps`)}
-              />
-            </div>
-          )}
-
-          {canFoods && r.topFoods.length > 0 && (
-            <section className="rounded-3xl border border-line/80 bg-card p-4 shadow-soft">
-              <h2 className="text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-mute">Most eaten</h2>
-              <ol className="mt-2 space-y-1.5">
-                {r.topFoods.map((t, i) => (
-                  <li key={t.food.id} className="flex items-center gap-3 text-[14px]">
-                    <span className="w-4 text-ink-mute tabular">{i + 1}</span>
-                    <span className="flex-1 font-semibold">{t.food.name}</span>
-                    <span className="text-ink-mute tabular">×{t.count}</span>
-                  </li>
-                ))}
-              </ol>
-              {r.veg.length > 0 && (
-                <>
-                  <h2 className="mt-4 text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-mute">Vegetables this week</h2>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {r.veg.map((v) => (
-                      <span key={v} className="rounded-full bg-meal-lunch/10 px-2.5 py-1 text-[12px] font-semibold capitalize text-meal-lunch-text">
-                        {v}
-                      </span>
-                    ))}
-                  </div>
-                </>
-              )}
-            </section>
-          )}
-
-          {!isMine && !(canCal || canPro || canMeals) && (
-            <p className="flex items-center gap-2 rounded-2xl bg-sand px-4 py-3 text-sm text-ink-soft">
-              <Lock size={14} /> {nameOf(who.userId)} keeps their progress private.
-            </p>
-          )}
-          <p className="px-1 text-[12px] leading-relaxed text-ink-mute">
-            Averages count only days with something logged. Day-to-day numbers bounce around — the weekly picture is what matters.
-          </p>
-        </motion.div>
-      )}
-
-      {isMine ? (
-        <WeightCard member={me} logs={Object.values(db.weightLogs).filter((w) => w.userId === me.userId)} />
-      ) : (
-        <p className="mt-6 flex items-center gap-2 px-1 text-[13px] text-ink-mute">
-          <Lock size={13} /> Weight is only ever visible to the person who logs it.
-        </p>
-      )}
+            )}
+            {canPro && <DailyBars title="Protein per day" testId="chart-protein" days={r.daily.map((d) => ({ value: d.protein, logged: d.logged }))} target={who.profile.proteinTarget} marker={who.profile.proteinMin} unit="g" barClass="bg-chart-1" />}
+            {(isMine || (sh.calories && sh.protein)) && <MacroBar protein={r.avgProtein} carbs={r.avgCarbs} fat={r.avgFat} />}
+            {canMeals && (
+              <div className="grid grid-cols-2 gap-3">
+                <Tile label="Most skipped" value={r.mostSkipped ? SLOT_META[r.mostSkipped.slot].label : 'None'} sub={r.mostSkipped ? `${r.mostSkipped.count} item${r.mostSkipped.count > 1 ? 's' : ''} skipped` : 'nothing skipped'} />
+                {canFoods && <Tile label="Veg variety" value={`${r.veg.length}`} sub={`different vegetables${r.fruit.length ? ` · ${r.fruit.length} fruits` : ''}`} />}
+              </div>
+            )}
+            {canFoods && r.topFoods.length > 0 && (
+              <section className="rounded-[24px] border border-line/80 bg-card p-4 shadow-soft">
+                <h2 className="text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-mute">Most eaten</h2>
+                <ol className="mt-2 space-y-2">
+                  {r.topFoods.map((t, i) => (
+                    <li key={t.food.id} className="flex items-center gap-3 text-[14px]">
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-sand text-[11px] font-bold text-ink-soft tabular">{i + 1}</span>
+                      <span className="flex-1 font-semibold">{t.food.name}</span>
+                      <span className="text-ink-mute tabular">×{t.count}</span>
+                    </li>
+                  ))}
+                </ol>
+                {r.veg.length > 0 && (
+                  <>
+                    <h2 className="mt-4 text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-mute">Vegetables this week</h2>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {r.veg.map((v) => (
+                        <span key={v} className="rounded-full bg-meal-lunch/10 px-2.5 py-1 text-[12px] font-semibold capitalize text-meal-lunch-text">
+                          {v}
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </section>
+            )}
+            {!isMine && !(canCal || canPro || canMeals) && <Private name={nameOf(who.userId)} />}
+          </>
+        )}
+        {tab !== 'body' && (
+          <p className="px-1 text-[12px] leading-relaxed text-ink-mute">Averages count only days with something logged. Day-to-day numbers bounce around — the weekly picture is what matters.</p>
+        )}
+      </motion.div>
     </div>
   )
 }
 
-function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Empty({ title, sub }: { title: string; sub: string }) {
   return (
-    <div className="rounded-2xl border border-line/80 bg-card px-4 py-3.5 shadow-soft">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-mute">{label}</p>
-      <p className="mt-1 font-display text-[24px] font-medium leading-none tabular">{value}</p>
-      {sub && <p className="mt-1.5 text-[12px] text-ink-mute">{sub}</p>}
+    <div className="rounded-[24px] border border-dashed border-line px-6 py-10 text-center">
+      <p className="font-semibold">{title}</p>
+      <p className="mt-1 text-sm text-ink-mute">{sub}</p>
+    </div>
+  )
+}
+
+function Private({ name }: { name: string }) {
+  return (
+    <p className="flex items-center gap-2 rounded-2xl bg-sand px-4 py-3 text-sm text-ink-soft">
+      <Lock size={14} /> {name} keeps their progress private.
+    </p>
+  )
+}
+
+/** A headline number; `big` tiles carry seven tiny bars for the week, relative to the goal. */
+function Tile({ label, value, sub, big, dot, bars, goal, barClass }: { label: string; value: string; sub?: string; big?: boolean; dot?: string; bars?: { v: number; on: boolean }[]; goal?: number; barClass?: string }) {
+  const max = Math.max(goal ?? 0, ...(bars ?? []).map((b) => b.v), 1)
+  return (
+    <div className="flex flex-col rounded-[24px] border border-line/80 bg-card px-4 py-3.5 shadow-soft">
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-mute">
+        {dot && <span className={`h-2 w-2 rounded-full ${dot}`} />}
+        {label}
+      </p>
+      <p className={`mt-1.5 font-display font-medium leading-none tracking-tight tabular ${big ? 'text-[30px]' : 'text-[24px]'}`}>{value}</p>
+      {sub && <p className="mt-1.5 text-[12px] leading-snug text-ink-mute">{sub}</p>}
+      {big && bars && (
+        <div className="relative mt-auto flex h-10 items-end gap-1 pt-3" aria-hidden>
+          {goal ? <span className="absolute inset-x-0 border-t border-dashed border-ink-mute/40" style={{ bottom: `${(goal / max) * 28}px` }} /> : null}
+          {bars.map((b, i) => (
+            <span key={i} className={`flex-1 rounded-[3px] ${b.on ? barClass : 'bg-sand'}`} style={{ height: `${Math.max(3, b.on ? (b.v / max) * 28 : 3)}px` }} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

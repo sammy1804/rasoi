@@ -85,6 +85,16 @@ Shared 7-day meal planner + food tracker for two people (Samridhi and Naina). Re
 - Numbers are estimates — always say so; never medical advice. No guilt language. Don't encourage daily weighing.
 - Design: warm off-white, charcoal type, one muted terracotta accent, soft borders, mobile-first, one-hand use. Light and dark themes come from tokens in `src/index.css` — never hard-code a colour.
 
+## Visual language (Dec 2026 redesign)
+
+- **Bento cards**: `rounded-[24px]` for cards in a list, `rounded-[28px]` for a screen's hero; `border-line/80 bg-card shadow-soft`. Big numbers in Fraunces (`font-display`) with `tabular`, small uppercase labels at 11px with a coloured dot that matches the chart/ring colour.
+- **Rings** (`src/components/Ring.tsx`): concentric activity-style rings. Home hero: outer = calories (ink), inner = protein (clay); centre says "kcal to go" or "over plan" (never alarming). Rings stop at full.
+- **Floating glass tab bar** (`BottomNav`): inset pill, `bg-card/80` + blur, active tab is an ink pill. The "Add food" button is the one clay-filled button on a screen and sits above the bar (`bottom-[calc(86px+…)]`).
+- **Meal icons**: Sunrise / Sun / Cookie / Moon tinted with the meal colour (`SLOT_META[slot].soft/text`), used on Home and Week.
+- **Home**: greeting + short date → day strip → segmented person switch (`role="tab"`) → hero rings → movement + water bento → meal cards (header inside the card, compact rows, kcal/protein on the right is the edit button "Edit <food>") → "The day in short" (insights only, numbers live in the hero).
+- **Week → Plan**: one day at a time (day picker, `week-day-pill`), four meal cards, then "The week at a glance" (main dish first, staples as "· with rice").
+- **Progress**: sticky Overview / Food / Movement / Body switch. Big tiles carry 7 tiny bars against a dashed goal. Tests visit every section.
+
 ## On the phone as an app
 
 - **Install** (`src/lib/install.ts`, `src/components/AppSheets.tsx`): the public site is a home-screen web app (manifest, `apple-touch-icon.png` 180px, maskable 512). Android/desktop Chrome: we keep `beforeinstallprompt` and show a real "Install Rasoi" button. iPhone has no prompt: Safari → Share → Add to Home Screen, shown as steps. Entry points: Home card (after the first-run tips, dismissible), Profile → "App on your phone". On the Claude page the same sheet walks through opening the public site in Safari.

@@ -293,8 +293,11 @@ function expect(cond, msg) {
       expect((await page.getByTestId('daily-summary').count()) === 1, 'daily summary missing')
       await page.getByRole('link', { name: 'Progress' }).click()
       await page.waitForTimeout(400)
-      for (const id of ['chart-kcal', 'chart-steps', 'chart-active', 'chart-protein', 'chart-meals', 'chart-macros', 'chart-together', 'chart-trend']) {
-        expect((await page.getByTestId(id).count()) === 1, `${id} missing on Progress`)
+      const sections = { Overview: ['chart-meals', 'chart-together', 'chart-trend'], Food: ['chart-kcal', 'chart-protein', 'chart-macros'], Movement: ['chart-steps', 'chart-active'], Body: ['weight-card'] }
+      for (const [sec, ids] of Object.entries(sections)) {
+        await page.getByRole('radio', { name: sec }).click()
+        await page.waitForTimeout(300)
+        for (const id of ids) expect((await page.getByTestId(id).count()) === 1, `${id} missing on Progress → ${sec}`)
       }
       await page.getByRole('link', { name: 'Home' }).click()
       await page.getByTestId('kitchen-strip').waitFor({ timeout: 5000 }).catch(() => {})
@@ -317,6 +320,12 @@ function expect(cond, msg) {
         for (const t of ['Home', 'Week', 'Log', 'Progress', 'Profile']) {
           await p.getByRole('link', { name: t }).click()
           await check(t)
+          if (t === 'Progress') {
+            for (const sec of ['Food', 'Movement', 'Body']) {
+              await p.getByRole('radio', { name: sec }).click()
+              await check(`Progress → ${sec}`)
+            }
+          }
         }
         await p.getByRole('link', { name: 'Week' }).click()
         for (const sec of ['Groceries', 'Budget', 'Cook']) {

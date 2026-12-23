@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
-import { ArrowLeftRight, ChevronDown, ChevronRight, Plus, RotateCcw, Trash2 } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { ArrowLeftRight, ChevronDown, ChevronRight, Cookie, Moon, Plus, RotateCcw, Sun, Sunrise, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CookPanel } from './Kitchen'
 import { BudgetPanel, GroceriesPanel } from './Groceries'
@@ -18,7 +18,7 @@ import { addPlanItem, allFoods, mealFor, removePlanItem, resetPlan, updatePlanIt
 import type { DB, Food, HouseholdMember, Meal, MealItem, MealSlot, PortionStyle, Weekday } from '@/data/types'
 import { MEAL_SLOTS } from '@/data/types'
 import { useSession } from '@/hooks/useSession'
-import { WEEKDAY_NAMES, fmtShortDate, todayISO, weekDates } from '@/lib/dates'
+import { WEEKDAY_NAMES, fmtShortDate, fromISO, todayISO, weekDates } from '@/lib/dates'
 import { fmtQty } from '@/lib/format'
 import { PORTION_LABEL, nutrientsFor, personalItems, portionFor } from '@/lib/nutrition'
 import { cn, fmtNum } from '@/lib/utils'
@@ -67,18 +67,23 @@ function WeekPlan() {
   const toast = useToast()
   const dates = weekDates(todayISO())
   const today = todayISO()
-  const todayRef = useRef<HTMLDivElement>(null)
+  const [dayIdx, setDayIdx] = useState(() => Math.max(0, dates.indexOf(today)))
   const foods = allFoods(db)
+  const day = dayIdx as Weekday
+  const d = dates[dayIdx]
+  const isToday = d === today
+  const dayKcal = MEAL_SLOTS.reduce((sum, slot) => sum + plannedKcal(mealFor(db, me.householdId, day, slot), me, db, d), 0)
 
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[14px] text-ink-soft">
-          {fmtShortDate(dates[0])} – {fmtShortDate(dates[6])} · {members.length > 1 ? 'one menu, two portion sizes' : 'your portions'}
+        <p className="min-w-0 text-[14px] text-ink-soft">
+          {fmtShortDate(dates[0])} – {fmtShortDate(dates[6])}
+          <span className="hidden min-[380px]:inline"> · {members.length > 1 ? 'one menu, two portions' : 'your portions'}</span>
         </p>
         <Segmented
           size="sm"
-          className="w-[170px] shrink-0"
+          className="w-[150px] shrink-0"
           value={mode}
           onChange={setMode}
           options={[
@@ -88,59 +93,85 @@ function WeekPlan() {
         />
       </div>
 
-      <div className="mt-4 space-y-4">
-        {dates.map((d, i) => {
-          const day = i as Weekday
-          const isToday = d === today
+      {/* Day picker */}
+      <div className="mt-4 grid grid-cols-7 gap-1 rounded-[22px] bg-sand/70 p-1" role="tablist" aria-label="Day of the week">
+        {dates.map((dt, i) => {
+          const active = i === dayIdx
           return (
-            <motion.article
-              key={d}
-              ref={isToday ? todayRef : undefined}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: Math.min(i * 0.03, 0.15) }}
-              className={cn('scroll-mt-4 overflow-hidden rounded-3xl border bg-card shadow-soft', isToday ? 'border-ink/70' : 'border-line/80')}
-              data-testid={`week-day-${i}`}
+            <button
+              key={dt}
+              role="tab"
+              aria-selected={active}
+              onClick={() => setDayIdx(i)}
+              className={cn('relative flex h-[54px] flex-col items-center justify-center rounded-[18px] transition-colors focus-ring', active ? 'text-ink' : 'text-ink-soft hover:text-ink')}
+              aria-label={`${WEEKDAY_NAMES[i]}${dt === today ? ', today' : ''}`}
             >
-              <button
-                onClick={() => {
-                  setDate(d)
-                  navigate('/')
-                }}
-                className="flex w-full items-center justify-between px-4 pb-2 pt-3.5 text-left"
-              >
-                <span className="flex items-baseline gap-2">
-                  <span className="font-display text-[20px] font-medium">{WEEKDAY_NAMES[i]}</span>
-                  <span className="text-[13px] text-ink-mute">{fmtShortDate(d)}</span>
-                </span>
-                {isToday ? (
-                  <span className="rounded-full bg-clay px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-clay-on">Today</span>
-                ) : (
-                  <span className="text-[12px] font-semibold text-ink-mute">Open day <ChevronRight size={12} className="inline" /></span>
-                )}
-              </button>
-              <ul>
-                {MEAL_SLOTS.map((slot) => {
-                  const meal = mealFor(db, me.householdId, day, slot)
-                  return (
-                    <li key={slot} className="border-t border-line/60">
-                      <button onClick={() => setOpen({ day, slot })} className="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-sand/40" aria-label={`Edit ${WEEKDAY_NAMES[i]} ${SLOT_META[slot].label}`}>
-                        <span className="mt-[3px] flex w-[84px] shrink-0 items-center gap-1.5">
-                          <span className={cn('h-2 w-2 shrink-0 rounded-full', SLOT_META[slot].dot)} />
-                          <span className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">{SLOT_META[slot].label}</span>
-                        </span>
-                        <span className="min-w-0 flex-1 text-[14px] leading-relaxed">
-                          <MealSummary meal={meal} mode={mode} member={me} db={db} date={d} />
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </motion.article>
+              {active && <motion.span layoutId="week-day-pill" className="absolute inset-0 rounded-[18px] bg-card shadow-soft" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+              <span className={cn('relative text-[10px] font-bold uppercase tracking-wide', dt === today ? 'text-clay' : 'text-ink-mute')}>{WEEKDAY_NAMES[i].slice(0, 3)}</span>
+              <span className="relative text-[16px] font-semibold tabular">{fromISO(dt).getDate()}</span>
+            </button>
           )
         })}
       </div>
+
+      <motion.div key={`${dayIdx}${mode}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} data-testid={`week-day-${dayIdx}`}>
+        <div className="mt-5 flex items-end justify-between gap-3 px-1">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-[26px] font-medium leading-tight tracking-tight">
+              {WEEKDAY_NAMES[dayIdx]}
+              {isToday && <span className="rounded-full bg-clay px-2 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wide text-clay-on">Today</span>}
+            </h2>
+            <p className="text-[13px] text-ink-mute tabular">
+              {fmtShortDate(d)}
+              {mode === 'mine' && ` · ≈ ${fmtNum(dayKcal)} kcal for you`}
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              setDate(d)
+              navigate('/')
+            }}
+            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-sand px-3 text-[13px] font-semibold text-ink-soft transition hover:text-ink focus-ring"
+          >
+            Open day <ChevronRight size={14} />
+          </button>
+        </div>
+
+        <div className="mt-3 space-y-3">
+          {MEAL_SLOTS.map((slot) => (
+            <PlanMealCard key={slot} slot={slot} meal={mealFor(db, me.householdId, day, slot)} mode={mode} member={me} db={db} date={d} onOpen={() => setOpen({ day, slot })} label={`Edit ${WEEKDAY_NAMES[dayIdx]} ${SLOT_META[slot].label}`} />
+          ))}
+        </div>
+      </motion.div>
+
+      {/* The week at a glance: the main dishes, one line a day */}
+      <section className="mt-7" aria-label="The week at a glance">
+        <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-mute">The week at a glance</h2>
+        <ul className="overflow-hidden rounded-[24px] border border-line/80 bg-card shadow-soft">
+          {dates.map((dt, i) => {
+            const lunch = mainDish(mealFor(db, me.householdId, i as Weekday, 'lunch'), foods)
+            const dinner = mainDish(mealFor(db, me.householdId, i as Weekday, 'dinner'), foods)
+            return (
+              <li key={dt} className="border-t border-line/60 first:border-t-0">
+                <button onClick={() => setDayIdx(i)} className={cn('flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-sand/40', i === dayIdx && 'bg-sand/50')}>
+                  <span className={cn('w-9 shrink-0 text-[12px] font-bold uppercase tracking-wide', dt === today ? 'text-clay' : 'text-ink-mute')}>{WEEKDAY_NAMES[i].slice(0, 3)}</span>
+                  <span className="min-w-0 flex-1 text-[13.5px] leading-snug">
+                    <span className="flex items-center gap-1.5 truncate">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-meal-lunch" />
+                      <span className="truncate">{lunch}</span>
+                    </span>
+                    <span className="flex items-center gap-1.5 truncate">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-meal-dinner" />
+                      <span className="truncate text-ink-soft">{dinner}</span>
+                    </span>
+                  </span>
+                  <ChevronRight size={15} className="shrink-0 text-ink-mute" />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
 
       <div className="mt-6 flex justify-center">
         <Button variant="ghost" size="sm" onClick={() => setConfirmReset(true)}>
@@ -190,43 +221,78 @@ function WeekPlan() {
   )
 }
 
-function MealSummary({ meal, mode, member, db, date }: { meal?: Meal; mode: 'shared' | 'mine'; member: HouseholdMember; db: DB; date: string }) {
+const SLOT_ICON: Record<MealSlot, typeof Sun> = { breakfast: Sunrise, lunch: Sun, snack: Cookie, dinner: Moon }
+
+/** The dish that makes the meal, e.g. "Aloo + beans · with rice": staples (rice, chapati) go last. */
+function mainDish(meal: Meal | undefined, foods: Record<string, Food>): string {
+  const items = (meal?.items ?? []).filter((it) => !it.onlyFor && !it.optional).map((it) => foods[it.foodId]).filter(Boolean)
+  if (!items.length) return 'Nothing planned'
+  const staple = (f: Food) => f.tags?.includes('staple')
+  const mains = items.filter((f) => !staple(f)).slice(0, 2).map((f) => f.name)
+  const base = items.find(staple)
+  const baseName = base ? base.name.replace(/\s*\(.*\)/, '').toLowerCase() : ''
+  if (!mains.length) return items.map((f) => f.name).join(' + ')
+  return mains.join(' + ') + (base ? ` · with ${baseName}` : '')
+}
+
+function plannedKcal(meal: Meal | undefined, member: HouseholdMember, db: DB, date: string): number {
+  if (!meal) return 0
+  const items = personalItems(meal, member, date, allFoods(db), (id) => db.choices[`${member.userId}|${date}|${id}`]?.altIndex ?? -1)
+  return items.filter((r) => !r.optional).reduce((s, r) => s + nutrientsFor(r.food, r.portion.amount, r.portion.unit).kcal, 0)
+}
+
+function PlanMealCard({ slot, meal, mode, member, db, date, onOpen, label }: { slot: MealSlot; meal?: Meal; mode: 'shared' | 'mine'; member: HouseholdMember; db: DB; date: string; onOpen: () => void; label: string }) {
+  const meta = SLOT_META[slot]
+  const Icon = SLOT_ICON[slot]
   const foods = allFoods(db)
-  if (!meal || meal.items.length === 0) return <span className="text-ink-mute">Nothing planned — tap to add</span>
-  if (mode === 'shared') {
-    const parts = meal.items
+  let rows: { key: string; name: string; qty?: string; muted?: boolean; swap?: boolean }[] = []
+  if (meal && mode === 'shared') {
+    rows = meal.items
       .filter((it) => !it.onlyFor)
-      .map((it) => {
-        const names = [it.foodId, ...(it.alts?.map((a) => a.foodId) ?? [])].map((id) => foods[id]?.name ?? id)
-        return { label: names.join(' or '), optional: it.optional }
-      })
+      .map((it) => ({ key: it.id, name: [it.foodId, ...(it.alts?.map((a) => a.foodId) ?? [])].map((id) => foods[id]?.name ?? id).join(' or '), qty: it.optional ? 'optional' : undefined, muted: it.optional }))
     const addOns = meal.items.filter((it) => it.onlyFor).length
-    return (
-      <>
-        {parts.map((p, i) => (
-          <span key={i} className={cn(p.optional && 'text-ink-mute')}>
-            {p.label}
-            {p.optional ? ' (optional)' : ''}
-            {i < parts.length - 1 ? <span className="text-ink-mute"> · </span> : null}
-          </span>
-        ))}
-        {addOns > 0 && <span className="text-ink-mute"> · +{addOns} personal add-on{addOns > 1 ? 's' : ''}</span>}
-      </>
-    )
+    if (addOns) rows.push({ key: 'addons', name: `+${addOns} personal add-on${addOns > 1 ? 's' : ''}`, muted: true })
+  } else if (meal) {
+    rows = personalItems(meal, member, date, foods, (id) => db.choices[`${member.userId}|${date}|${id}`]?.altIndex ?? -1).map((r) => ({
+      key: r.item.id,
+      name: r.food.name,
+      qty: fmtQty(r.food, r.portion.amount, r.portion.unit),
+      muted: r.optional,
+      swap: !!r.item.alts?.length,
+    }))
   }
-  const items = personalItems(meal, member, date, foods, (id) => db.choices[`${member.userId}|${date}|${id}`]?.altIndex ?? -1)
-  const kcal = items.filter((r) => !r.optional).reduce((s, r) => s + nutrientsFor(r.food, r.portion.amount, r.portion.unit).kcal, 0)
+  const kcal = mode === 'mine' ? plannedKcal(meal, member, db, date) : 0
   return (
-    <>
-      {items.map((r, i) => (
-        <span key={r.item.id} className={cn(r.optional && 'text-ink-mute')}>
-          {r.food.name} <span className="text-ink-mute">{fmtQty(r.food, r.portion.amount, r.portion.unit)}</span>
-          {r.item.alts?.length ? <ArrowLeftRight size={11} className="ml-0.5 inline text-ink-mute" /> : null}
-          {i < items.length - 1 ? <span className="text-ink-mute"> · </span> : null}
+    <button onClick={onOpen} aria-label={label} className="block w-full overflow-hidden rounded-[24px] border border-line/80 bg-card text-left shadow-soft transition hover:border-ink/20 active:scale-[0.995] focus-ring">
+      <span className="flex items-center gap-3 px-3.5 pb-1.5 pt-3">
+        <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-2xl', meta.soft, meta.text)}>
+          <Icon size={17} strokeWidth={2.2} />
         </span>
-      ))}
-      <span className="mt-0.5 block text-[12px] text-ink-mute tabular">≈ {fmtNum(kcal)} kcal</span>
-    </>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold leading-tight">{meta.label}</span>
+          <span className="block text-[12px] text-ink-mute tabular">
+            {meta.time}
+            {kcal > 0 && ` · ≈ ${fmtNum(kcal)} kcal`}
+          </span>
+        </span>
+        <span className="text-[12px] font-semibold text-ink-mute">Edit</span>
+      </span>
+      {rows.length === 0 ? (
+        <span className="block px-4 pb-3.5 pt-1 text-[14px] text-ink-mute">Nothing planned — tap to add</span>
+      ) : (
+        <span className="block px-4 pb-3 pt-0.5">
+          {rows.map((r) => (
+            <span key={r.key} className={cn('flex items-baseline justify-between gap-3 py-1 text-[14px] leading-snug', r.muted && 'text-ink-mute')}>
+              <span className="min-w-0">
+                {r.name}
+                {r.swap && <ArrowLeftRight size={11} className="ml-1 inline text-ink-mute" aria-label="has swaps" />}
+              </span>
+              {r.qty && <span className="shrink-0 text-[12.5px] text-ink-mute tabular">{r.qty}</span>}
+            </span>
+          ))}
+        </span>
+      )}
+    </button>
   )
 }
 

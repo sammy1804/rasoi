@@ -198,7 +198,7 @@ export function LogScreen() {
         animate={{ scale: 1, opacity: 1 }}
         whileTap={{ scale: 0.94 }}
         onClick={() => setSay(true)}
-        className="fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-[max(16px,calc(50vw-224px+16px))] z-20 flex h-14 items-center gap-2 rounded-full bg-ink pl-4 pr-5 text-[15px] font-semibold text-paper shadow-lift focus-ring"
+        className="fixed bottom-[calc(86px+max(10px,env(safe-area-inset-bottom)))] right-[max(16px,calc(50vw-224px+16px))] z-20 flex h-14 items-center gap-2 rounded-full bg-clay pl-4 pr-5 text-[15px] font-semibold text-clay-on shadow-lift focus-ring"
       >
         <Plus size={20} strokeWidth={2.5} /> Add food
       </motion.button>
