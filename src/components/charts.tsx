@@ -12,7 +12,7 @@ import { cn, fmtNum } from '@/lib/utils'
 
 export function ChartCard({ title, readout, children, footer, testId }: { title: string; readout?: ReactNode; children: ReactNode; footer?: ReactNode; testId?: string }) {
   return (
-    <section className="rounded-3xl border border-line/80 bg-card p-4 shadow-soft" aria-label={title} data-testid={testId}>
+    <section className="rounded-3xl bg-card p-4 shadow-soft" aria-label={title} data-testid={testId}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-mute">{title}</h2>
         {readout && <span className="text-right text-[12px] text-ink-mute tabular">{readout}</span>}
@@ -206,7 +206,7 @@ export function MacroBar({ protein, carbs, fat }: { protein: number; carbs: numb
             <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-soft">
               <span className={cn('h-2.5 w-2.5 rounded-[3px]', p.cls)} /> {p.key}
             </p>
-            <p className="mt-0.5 font-display text-[22px] font-medium leading-none tabular">{Math.round((p.kcal / total) * 100)}%</p>
+            <p className="mt-0.5 font-display text-[22px] font-bold leading-none tabular">{Math.round((p.kcal / total) * 100)}%</p>
             <p className="text-[12px] text-ink-mute tabular">{Math.round(p.g)} g / day</p>
           </div>
         ))}

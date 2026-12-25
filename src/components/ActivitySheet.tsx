@@ -88,7 +88,7 @@ export function ActivitySheet({ open, onClose, member, date }: { open: boolean; 
         <section>
           <p className="mb-2 text-[13px] font-semibold text-ink-soft">Workouts</p>
           {(log?.workouts.length ?? 0) > 0 && (
-            <ul className="mb-3 overflow-hidden rounded-2xl border border-line/80 bg-card" data-testid="workout-list">
+            <ul className="mb-3 overflow-hidden rounded-2xl bg-card" data-testid="workout-list">
               {log!.workouts.map((w) => {
                 const k = workoutKind(w.type)
                 return (
@@ -166,7 +166,7 @@ export function ActivitySheet({ open, onClose, member, date }: { open: boolean; 
         <section className="rounded-2xl bg-sand/70 p-4" data-testid="activity-effect">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[13px] font-semibold text-ink-soft">Burned by moving</p>
-            <p className="font-display text-[24px] font-medium leading-none tabular">
+            <p className="font-display text-[24px] font-bold leading-none tabular">
               {fmtNum(t.active.total)} <span className="font-sans text-[13px] font-semibold text-ink-mute">kcal</span>
             </p>
           </div>

@@ -123,7 +123,7 @@ export function HomeScreen() {
       <header className="pt-safe">
         <div className="flex items-end justify-between gap-3 pt-5">
           <div className="min-w-0">
-            <p className={cn('flex items-center gap-2 text-[14px] font-medium', isToday ? 'text-ink-soft' : 'text-clay')}>
+            <p className={cn('flex items-center gap-2 text-[13px] font-semibold', isToday ? 'text-ink-mute' : 'text-clay')}>
               {isToday ? `${greeting}, ${nameOf(me.userId).split(' ')[0]}` : relativeDayLabel(date)}
               {!isToday && (
                 <button onClick={() => pickDay(todayISO())} className="rounded-full bg-sand px-2.5 py-0.5 text-[12px] font-semibold text-ink-soft hover:text-ink focus-ring">
@@ -131,7 +131,7 @@ export function HomeScreen() {
                 </button>
               )}
             </p>
-            <h1 className="mt-0.5 truncate font-display text-[clamp(26px,8vw,32px)] font-medium leading-[1.1] tracking-[-0.02em]" data-testid="home-date">
+            <h1 className="mt-0.5 truncate text-[clamp(28px,8.6vw,34px)] font-bold leading-[1.1] tracking-[-0.025em]" data-testid="home-date">
               {fmtHomeDate(date)}
             </h1>
           </div>
@@ -147,7 +147,7 @@ export function HomeScreen() {
       </header>
 
       {/* Whose day */}
-      <div className="mt-4 flex gap-1 rounded-full bg-sand/80 p-1" role="tablist" aria-label="Whose tracker">
+      <div className="mt-4 flex gap-1 rounded-full bg-sand p-1" role="tablist" aria-label="Whose tracker">
         <PersonTab member={me} name={nameOf(me.userId)} sub="You" active={isMine} view={isMine ? view : dayView(db, me, date)} onClick={() => setViewUserId(null)} />
         {partner ? (
           <PersonTab member={partner} name={nameOf(partner.userId)} active={!isMine} view={!isMine ? view : dayView(db, partner, date)} onClick={() => setViewUserId(partner.userId)} />
@@ -222,7 +222,7 @@ export function HomeScreen() {
             {showItems ? (
               <>
                 <h2 className="mb-2 mt-7 flex items-baseline justify-between px-1">
-                  <span className="font-display text-[22px] font-medium tracking-tight">{isToday ? 'Today’s meals' : 'Meals'}</span>
+                  <span className="text-[22px] font-bold tracking-tight">{isToday ? 'Today’s meals' : 'Meals'}</span>
                   <span className="text-[13px] font-semibold text-ink-mute tabular">{view.mealsDone} of 4 done</span>
                 </h2>
                 <div className="space-y-3">
@@ -297,15 +297,13 @@ function MovementCard({ view, member, readOnly, onOpen, compact }: { view: DayVi
     <button
       onClick={readOnly ? undefined : onOpen}
       disabled={readOnly}
-      className="flex min-h-[132px] w-full flex-col rounded-3xl border border-line/80 bg-card p-4 text-left shadow-soft transition enabled:hover:border-ink/20 enabled:active:scale-[0.99] focus-ring"
+      className="flex min-h-[132px] w-full flex-col rounded-3xl bg-card p-4 text-left shadow-soft transition enabled:active:scale-[0.98] focus-ring"
       data-testid="movement-card"
       aria-label="Movement: steps and workouts"
     >
       <span className="flex items-center justify-between">
-        <span className="flex items-center gap-2 text-[13px] font-semibold text-ink-soft">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-chart-2/10 text-chart-2">
-            <Footprints size={15} />
-          </span>
+        <span className="flex items-center gap-1.5 text-[15px] font-semibold text-chart-3">
+          <Footprints size={17} strokeWidth={2.4} />
           Movement
         </span>
         {!readOnly && <Plus size={17} className="text-ink-mute" />}
@@ -318,10 +316,10 @@ function MovementCard({ view, member, readOnly, onOpen, compact }: { view: DayVi
       ) : (
         <span className="mt-3 block">
           <span className="flex flex-wrap items-baseline gap-x-1.5">
-            <span className="font-display text-[28px] font-medium leading-none tracking-tight tabular">{fmtNum(a.steps)}</span>
+            <span className="font-display text-[28px] font-bold leading-none tracking-tight tabular">{fmtNum(a.steps)}</span>
             <span className="text-[12px] font-semibold text-ink-mute">/ {fmtNum(goal)} steps</span>
           </span>
-          <ProgressBar value={a.steps} max={goal} className="mt-2.5 h-1.5" barClassName="bg-chart-2" />
+          <ProgressBar value={a.steps} max={goal} className="mt-2.5 h-1.5" barClassName="bg-chart-3" />
           <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-ink-soft tabular">
             <span className="inline-flex items-center gap-1">
               <Flame size={13} className="text-clay" /> {fmtNum(a.total)} kcal active
@@ -400,10 +398,13 @@ function TodayHero({ view, member, isMine, name, showCalories, showProtein, ramp
   const left = Math.round(target - eaten)
   const protein = view.totals.protein
   return (
-    <section className="mt-3 rounded-[28px] border border-line/80 bg-card p-4 shadow-soft" aria-label="Today’s progress">
+    <section className="mt-3 rounded-[22px] bg-card p-4 shadow-soft" aria-label="Today’s progress">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="text-[13px] font-semibold text-ink-soft">
-          {isMine ? 'Your plan' : `${name}’s plan`} <span className="text-ink-mute">· {PORTION_LABEL[p.portionStyle]}</span>
+        <p className="flex min-w-0 items-center gap-1.5 text-[15px] font-semibold text-clay">
+          <Flame size={17} strokeWidth={2.4} className="shrink-0" />
+          <span className="truncate">
+            {isMine ? 'Nutrition' : `${name}’s day`} <span className="font-medium text-ink-mute">· {PORTION_LABEL[p.portionStyle]}</span>
+          </span>
         </p>
         {!isMine && (
           <span className="inline-flex items-center gap-1 rounded-full bg-sand px-2 py-0.5 text-[11px] font-semibold text-ink-mute">
@@ -417,32 +418,32 @@ function TodayHero({ view, member, isMine, name, showCalories, showProtein, ramp
             size={128}
             stroke={11}
             label={[showCalories ? `${fmtNum(eaten)} of ${fmtNum(target)} kcal` : '', showProtein ? `${Math.round(protein)} of ${p.proteinTarget} g protein` : ''].filter(Boolean).join(', ')}
-            tracks={[...(showCalories ? [{ value: eaten, max: target, color: 'rgb(var(--ink))' }] : []), ...(showProtein ? [{ value: protein, max: p.proteinTarget, color: 'rgb(var(--clay))' }] : [])]}
+            tracks={[...(showCalories ? [{ value: eaten, max: target, color: 'rgb(var(--clay))' }] : []), ...(showProtein ? [{ value: protein, max: p.proteinTarget, color: 'rgb(var(--c1))' }] : [])]}
           >
             {showCalories ? (
               <span>
-                <motion.span key={left} initial={{ opacity: 0.4, y: -3 }} animate={{ opacity: 1, y: 0 }} className="block font-display text-[26px] font-medium leading-none tracking-tight tabular">
+                <motion.span key={left} initial={{ opacity: 0.4, y: -3 }} animate={{ opacity: 1, y: 0 }} className="block font-display text-[26px] font-bold leading-none tracking-tight tabular">
                   {fmtNum(Math.abs(left))}
                 </motion.span>
-                <span className="mt-1 block text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-mute">{left >= 0 ? 'kcal to go' : 'over plan'}</span>
+                <span className="mt-1 block text-[12px] font-semibold text-ink-mute">{left >= 0 ? 'kcal to go' : 'over plan'}</span>
               </span>
             ) : (
-              <span className="font-display text-[24px] font-medium tabular">{Math.round(protein)} g</span>
+              <span className="font-display text-[24px] font-bold tabular">{Math.round(protein)} g</span>
             )}
           </Rings>
           <div className="min-w-0 flex-1 space-y-3">
             {showCalories ? (
-              <HeroStat dot="bg-ink" label="Calories" testId="metric-kcal" value={fmtNum(eaten)} of={`/ ${fmtNum(target)} kcal`} />
+              <HeroStat dot="bg-clay" label="Calories" testId="metric-kcal" value={fmtNum(eaten)} of={`/ ${fmtNum(target)} kcal`} />
             ) : (
               <PrivateStat label="Calories" />
             )}
             {showProtein ? (
-              <HeroStat dot="bg-clay" label="Protein" testId="metric-protein" value={`${Math.round(protein)}`} of={`/ ${p.proteinTarget} g`} sub={protein >= p.proteinMin ? 'In your range' : `${Math.max(0, Math.round(p.proteinMin - protein))} g to your ${p.proteinMin} g`} />
+              <HeroStat dot="bg-chart-1" label="Protein" testId="metric-protein" value={`${Math.round(protein)}`} of={`/ ${p.proteinTarget} g`} sub={protein >= p.proteinMin ? 'In your range' : `${Math.max(0, Math.round(p.proteinMin - protein))} g to your ${p.proteinMin} g`} />
             ) : (
               <PrivateStat label="Protein" />
             )}
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-mute">Meals</p>
+              <p className="text-[12.5px] font-semibold text-ink-mute">Meals</p>
               <div className="mt-1 flex items-center gap-1" aria-label={`${view.mealsDone} of 4 meals done`}>
                 {view.slots.map((sl) => (
                   <span key={sl.slot} className={cn('h-1.5 flex-1 rounded-full', sl.done ? SLOT_META[sl.slot].dot : sl.eatenCount > 0 ? SLOT_META[sl.slot].dot + ' opacity-40' : 'bg-sand')} />
@@ -477,7 +478,7 @@ function TodayHero({ view, member, isMine, name, showCalories, showProtein, ramp
 function HeroStat({ dot, label, value, of, sub, testId }: { dot: string; label: string; value: string; of: string; sub?: string; testId?: string }) {
   return (
     <div data-testid={testId}>
-      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-mute">
+      <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-mute">
         <span className={cn('h-2 w-2 rounded-full', dot)} /> {label}
       </p>
       <p className="mt-0.5 whitespace-nowrap tabular">
@@ -491,7 +492,7 @@ function HeroStat({ dot, label, value, of, sub, testId }: { dot: string; label: 
 function PrivateStat({ label }: { label: string }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-mute">{label}</p>
+      <p className="text-[12.5px] font-semibold text-ink-mute">{label}</p>
       <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-mute">
         <Lock size={13} /> Private
       </p>
@@ -531,15 +532,15 @@ function MealSection({
   const photos = [...new Set([...sl.planned.map((r) => r.log?.photoId), ...sl.extras.map((l) => l.photoId)].filter(Boolean))].map((id) => getPhoto(id)).filter(Boolean) as string[]
   const kcal = [...sl.planned.map((r) => r.log), ...sl.extras].reduce((sum, l) => sum + (l && l.status !== 'skipped' ? l.nutrients.kcal : 0), 0)
   return (
-    <section aria-label={meta.label} data-testid={`slot-${sl.slot}`} className={cn('overflow-hidden rounded-[24px] border bg-card shadow-soft transition-colors', now && !sl.done ? 'border-ink/25' : 'border-line/80')}>
+    <section aria-label={meta.label} data-testid={`slot-${sl.slot}`} className={cn('overflow-hidden rounded-[20px] border bg-card shadow-soft transition-colors', now && !sl.done ? 'border-clay/40' : 'border-transparent')}>
       <div className="flex items-center gap-3 px-3.5 pb-2 pt-3">
         <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-2xl', meta.soft, meta.text)}>
           <Icon size={19} strokeWidth={2.2} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="flex items-center gap-2 text-[16px] font-semibold leading-tight tracking-tight">
+          <h3 className={cn('flex items-center gap-2 text-[16px] font-semibold leading-tight tracking-tight', meta.text)}>
             {meta.label}
-            {now && !sl.done && <span className="rounded-full bg-ink px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-paper">Now</span>}
+            {now && !sl.done && <span className="rounded-full bg-clay px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-clay-on">Now</span>}
           </h3>
           <p className="text-[12px] text-ink-mute tabular">
             {meta.time}
@@ -693,7 +694,7 @@ function CompletionOnly({ view, name, show }: { view: DayView; name: string; sho
   return (
     <div className="mt-5 grid grid-cols-2 gap-2">
       {view.slots.map((sl) => (
-        <div key={sl.slot} className="flex items-center gap-3 rounded-2xl border border-line/80 bg-card px-4 py-3">
+        <div key={sl.slot} className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3">
           <span className={cn('h-2.5 w-2.5 rounded-full', SLOT_META[sl.slot].dot)} />
           <span className="flex-1 text-[14px] font-semibold">{SLOT_META[sl.slot].label}</span>
           {sl.done ? <Check size={16} className="text-ink" strokeWidth={3} /> : <span className="text-[12px] text-ink-mute tabular">{sl.markedCount}/{sl.requiredCount}</span>}
@@ -708,9 +709,9 @@ function DailySummary({ view, member, isMine }: { view: DayView; member: Househo
   const insights = isMine ? dayInsights(view, p) : []
   const fv = Math.round(view.fv * 2) / 2
   return (
-    <section className="mt-6 rounded-[28px] bg-sand/60 p-4" aria-label="Daily summary" data-testid="daily-summary">
+    <section className="mt-7" aria-label="Daily summary" data-testid="daily-summary">
       <div className="flex items-center justify-between px-1">
-        <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-mute">The day in short</h2>
+        <h2 className="text-[22px] font-bold tracking-tight">The day in short</h2>
         <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-ink-soft tabular">
           <Leaf size={13} className="text-meal-lunch" /> {fmtAmount(fv)} fruit & veg
         </span>
@@ -743,26 +744,24 @@ function DailySummary({ view, member, isMine }: { view: DayView; member: Househo
 function Water({ member, date, glasses }: { member: HouseholdMember; date: ISODate; glasses: number }) {
   const target = member.profile.waterTargetGlasses
   return (
-    <div className="flex min-h-[132px] flex-col rounded-3xl border border-line/80 bg-card p-4 shadow-soft">
+    <div className="flex min-h-[132px] flex-col rounded-3xl bg-card p-4 shadow-soft">
       <span className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-[13px] font-semibold text-ink-soft">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-water/10 text-water">
-            <Droplet size={15} />
-          </span>
+        <span className="flex items-center gap-1.5 text-[15px] font-semibold text-water">
+          <Droplet size={17} strokeWidth={2.4} />
           Water
         </span>
         <span className="flex gap-1">
           <button onClick={() => setWater(member.userId, date, glasses - 1)} disabled={glasses <= 0} className="grid h-8 w-8 place-items-center rounded-full bg-sand disabled:opacity-30 focus-ring" aria-label="Remove a glass of water">
             <Minus size={14} />
           </button>
-          <button onClick={() => setWater(member.userId, date, glasses + 1)} className="grid h-8 w-8 place-items-center rounded-full bg-ink text-paper focus-ring" aria-label="Add a glass of water">
+          <button onClick={() => setWater(member.userId, date, glasses + 1)} className="grid h-8 w-8 place-items-center rounded-full bg-water text-card focus-ring" aria-label="Add a glass of water">
             <Plus size={14} />
           </button>
         </span>
       </span>
       <span className="mt-3 block">
         <span className="flex items-baseline gap-1.5 tabular" aria-live="polite">
-          <span className="font-display text-[28px] font-medium leading-none tracking-tight">{glasses}</span>
+          <span className="font-display text-[28px] font-bold leading-none tracking-tight">{glasses}</span>
           <span className="text-[12px] font-semibold text-ink-mute">/ {target} glasses</span>
         </span>
         <span className="mt-2.5 flex gap-[3px]" aria-hidden>
@@ -816,7 +815,7 @@ function CoachCard({
       <button onClick={onDone} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full text-paper/60 hover:text-paper" aria-label="Dismiss">
         <X size={16} />
       </button>
-      <p className="font-display text-[19px] leading-tight">{content.title}</p>
+      <p className="font-display font-bold text-[19px] leading-tight">{content.title}</p>
       <p className="mt-1.5 text-[14px] leading-relaxed text-paper/75">{content.body}</p>
       {tip === 'plannedVsEaten' && (
         <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-paper/80">

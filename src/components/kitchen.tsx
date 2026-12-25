@@ -73,10 +73,10 @@ export function CookDayView({ day, lang }: { day: CookDay; lang: CookLanguage })
   return (
     <div className="space-y-4" data-testid="cook-menu">
       {day.visits.map((v, vi) => (
-        <section key={vi} className="overflow-hidden rounded-3xl border border-line/80 bg-card shadow-soft">
+        <section key={vi} className="overflow-hidden rounded-3xl bg-card shadow-soft">
           <header className="flex items-center gap-3 border-b border-line/70 px-4 py-3">
             <div className="min-w-0 flex-1">
-              <h3 className="font-display text-[23px] font-medium leading-tight">{visitLabel(v, lang)}</h3>
+              <h3 className="font-display text-[23px] font-bold leading-tight">{visitLabel(v, lang)}</h3>
               <p className="text-[15px] font-semibold text-ink-soft tabular">{fmtTime(v.time)}</p>
             </div>
             <Listen id={`v${vi}`} text={visitSpeech(v, day, lang)} big />
@@ -332,7 +332,7 @@ export function LeaveList({ db, cook, lang = 'en', canEdit = true, compact }: { 
       {upcoming.length === 0 ? (
         <p className="text-[14px] text-ink-mute">{hi ? 'कोई छुट्टी दर्ज नहीं।' : 'No days off coming up.'}</p>
       ) : (
-        <ul className="divide-y divide-line/70 overflow-hidden rounded-2xl border border-line/80 bg-card">
+        <ul className="divide-y divide-line/70 overflow-hidden rounded-2xl bg-card">
           {upcoming.map((l) => (
             <li key={l.id} className="flex items-center gap-3 px-4 py-3">
               <CalendarOff size={18} className="shrink-0 text-clay" />

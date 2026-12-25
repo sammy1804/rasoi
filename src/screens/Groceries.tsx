@@ -120,9 +120,9 @@ function QuickShop({ household, onMove }: { household: Household; onMove: (item:
 
   return (
     <>
-      <section className="rounded-3xl border border-line/80 bg-card p-4 shadow-soft" data-testid="quick-card">
+      <section className="rounded-3xl bg-card p-4 shadow-soft" data-testid="quick-card">
         <p className="text-[13px] font-semibold text-ink-soft">Next {store} order</p>
-        <p className="mt-0.5 font-display text-[24px] font-medium leading-tight">
+        <p className="mt-0.5 font-display text-[24px] font-bold leading-tight">
           {relativeDayLabel(q.orderDate)}
           <span className="text-ink-mute"> · {fmtShortDate(q.orderDate)}</span>
         </p>
@@ -186,9 +186,9 @@ function BulkShop({ household, onMove }: { household: Household; onMove: (item: 
   const month = fromISO(todayISO()).toLocaleString('en-GB', { month: 'long' })
   return (
     <>
-      <section className="rounded-3xl border border-line/80 bg-card p-4 shadow-soft" data-testid="bulk-card">
+      <section className="rounded-3xl bg-card p-4 shadow-soft" data-testid="bulk-card">
         <p className="text-[13px] font-semibold text-ink-soft">{shops.bulk.name} list for {month}</p>
-        <p className="mt-0.5 font-display text-[24px] font-medium leading-tight">
+        <p className="mt-0.5 font-display text-[24px] font-bold leading-tight">
           {b.lines.length} staples <span className="text-ink-mute">· about {fmtRupees(total)}</span>
         </p>
         <p className="mt-1 text-[13px] text-ink-mute">Enough for about a month of this plan. Tick what’s already in the pantry.</p>
@@ -228,9 +228,9 @@ function SubscriptionShop({ household, onMove }: { household: Household; onMove:
   const monthly = plan.reduce((s, l) => s + costOf(household, { item: l.item, qty: l.weekly, unit: l.unit }) * (30 / 7), 0)
   return (
     <>
-      <section className="rounded-3xl border border-line/80 bg-card p-4 shadow-soft" data-testid="subscription-card">
+      <section className="rounded-3xl bg-card p-4 shadow-soft" data-testid="subscription-card">
         <p className="text-[13px] font-semibold text-ink-soft">{shops.subscription.name} · daily delivery</p>
-        <p className="mt-0.5 font-display text-[24px] font-medium leading-tight">
+        <p className="mt-0.5 font-display text-[24px] font-bold leading-tight">
           {plan.length} item{plan.length === 1 ? '' : 's'} <span className="text-ink-mute">· about {fmtRupees(monthly)} a month</span>
         </p>
         <p className="mt-1 text-[13px] text-ink-mute">These never show up in your order lists. Below is what this week’s plan needs, so you can set the subscription once.</p>
@@ -238,7 +238,7 @@ function SubscriptionShop({ household, onMove }: { household: Household; onMove:
       {plan.length === 0 && <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-ink-mute">Nothing comes by subscription yet. Tap ⇄ on milk, curd or paneer in another list to move it here.</p>}
       <ul className="space-y-2">
         {plan.map((l) => (
-          <li key={l.item} className="rounded-2xl border border-line/80 bg-card p-3.5">
+          <li key={l.item} className="rounded-2xl bg-card p-3.5">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <p className="text-[16px] font-semibold">{l.item}</p>
@@ -297,7 +297,7 @@ function GroceryLines({
         return (
           <section key={g}>
             <h3 className="mb-1.5 px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-mute">{g}</h3>
-            <ul className="overflow-hidden rounded-2xl border border-line/80 bg-card">
+            <ul className="overflow-hidden rounded-2xl bg-card">
               {ls.map((l) => {
                 const checked = isChecked(l.item)
                 const search = store ? storeSearchUrl(store, l.item) : undefined
@@ -465,14 +465,14 @@ export function BudgetPanel() {
 
   return (
     <div className="space-y-4" data-testid="budget">
-      <section className="rounded-3xl border border-line/80 bg-card p-4 shadow-soft" data-testid="budget-card">
+      <section className="rounded-3xl bg-card p-4 shadow-soft" data-testid="budget-card">
         <div className="flex items-center justify-between">
           <p className="text-[13px] font-semibold text-ink-soft">Groceries in {monthName}</p>
           <button onClick={() => setEditBudget(true)} className="rounded-full px-2.5 py-1 text-[13px] font-semibold text-clay hover:bg-clay-soft">
             {budget ? 'Edit budget' : 'Set a budget'}
           </button>
         </div>
-        <p className="mt-1 font-display tabular">
+        <p className="mt-1 font-display font-bold tabular">
           <span className="text-[34px] font-medium leading-none">{fmtRupees(spent)}</span>
           {budget ? <span className="ml-1.5 font-sans text-[14px] font-semibold text-ink-mute">of {fmtRupees(budget)}</span> : <span className="ml-1.5 font-sans text-[14px] font-semibold text-ink-mute">spent so far</span>}
         </p>
@@ -507,7 +507,7 @@ export function BudgetPanel() {
               <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-soft">
                 <span className={cn('h-2.5 w-2.5 shrink-0 rounded-[3px]', p.cls)} /> <span className="truncate">{p.name}</span>
               </p>
-              <p className="mt-0.5 font-display text-[20px] font-medium leading-none tabular">{fmtRupees(p.cost)}</p>
+              <p className="mt-0.5 font-display text-[20px] font-bold leading-none tabular">{fmtRupees(p.cost)}</p>
               <p className="text-[11px] text-ink-mute tabular">spent {fmtRupees(spentByShop(p.kind))}</p>
             </div>
           ))}
@@ -521,7 +521,7 @@ export function BudgetPanel() {
             {allItems ? 'Show top 6' : `All ${est.top.length}`}
           </button>
         </div>
-        <ul className="overflow-hidden rounded-2xl border border-line/80 bg-card">
+        <ul className="overflow-hidden rounded-2xl bg-card">
           {est.top.slice(0, allItems ? undefined : 6).map((t) => (
             <li key={t.item} className="border-t border-line/60 first:border-t-0">
               <button onClick={() => setPricing(t.item)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left" aria-label={`Edit price of ${t.item}`}>
@@ -542,7 +542,7 @@ export function BudgetPanel() {
         {logs.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-mute">Nothing logged yet. Log each order or shop to see how the month is going.</p>
         ) : (
-          <ul className="overflow-hidden rounded-2xl border border-line/80 bg-card" data-testid="spend-list">
+          <ul className="overflow-hidden rounded-2xl bg-card" data-testid="spend-list">
             {logs.map((l) => (
               <li key={l.id} className="flex items-center gap-3 border-t border-line/60 px-4 py-2.5 first:border-t-0">
                 <span className="min-w-0 flex-1">

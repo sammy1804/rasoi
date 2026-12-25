@@ -356,11 +356,11 @@ export function LogSheet({
             <span className="rounded-full bg-sand px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink-mute">Estimate</span>
           </div>
           <div className="mt-2 flex items-baseline gap-4">
-            <p className="font-display text-3xl font-medium tabular">
+            <p className="font-display text-3xl font-bold tabular">
               {fmtNum(n.kcal)}
               <span className="ml-1 font-sans text-sm font-semibold text-ink-mute">kcal</span>
             </p>
-            <p className="font-display text-3xl font-medium tabular">
+            <p className="font-display text-3xl font-bold tabular">
               {n.protein < 10 ? fmtAmount(Math.round(n.protein * 2) / 2) : Math.round(n.protein)}
               <span className="ml-1 font-sans text-sm font-semibold text-ink-mute">g protein</span>
             </p>

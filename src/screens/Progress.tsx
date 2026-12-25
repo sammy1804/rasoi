@@ -72,8 +72,8 @@ export function ProgressScreen() {
     <div className="px-4">
       <header className="pt-safe">
         <div className="pt-5">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-mute">Weekly review</p>
-          <h1 className="mt-0.5 font-display text-[28px] font-medium tracking-tight">Progress</h1>
+          <p className="text-[13px] font-semibold text-ink-mute">Weekly review</p>
+          <h1 className="mt-0.5 text-[34px] font-bold leading-tight tracking-[-0.025em]">Progress</h1>
         </div>
         {partner && (
           <Segmented
@@ -161,7 +161,7 @@ export function ProgressScreen() {
         ) : tab === 'overview' ? (
           <>
             <div className="grid grid-cols-2 gap-3">
-              {canCal && <Tile big label="Avg calories" value={fmtNum(r.avgKcal)} sub={`target ${fmtNum(who.profile.calorieTarget)}${adjusts ? ', moves with activity' : ''}`} dot="bg-ink" bars={r.daily.map((d) => ({ v: d.kcal, on: d.logged }))} goal={who.profile.calorieTarget} barClass="bg-ink/80" />}
+              {canCal && <Tile big label="Avg calories" value={fmtNum(r.avgKcal)} sub={`target ${fmtNum(who.profile.calorieTarget)}${adjusts ? ', moves with activity' : ''}`} dot="bg-clay" bars={r.daily.map((d) => ({ v: d.kcal, on: d.logged }))} goal={who.profile.calorieTarget} barClass="bg-clay" />}
               {canPro && <Tile big label="Avg protein" value={`${Math.round(r.avgProtein)} g`} sub={`target ${who.profile.proteinMin}–${who.profile.proteinTarget} g`} dot="bg-clay" bars={r.daily.map((d) => ({ v: d.protein, on: d.logged }))} goal={who.profile.proteinTarget} barClass="bg-chart-1" />}
               {canPro && <Tile label="Protein days" value={`${r.proteinDays} / ${r.loggedDays}`} sub={`days at ${who.profile.proteinMin} g or more`} />}
               {canMeals && <Tile label="Meals completed" value={`${r.mealsCompleted}`} sub={`of ${r.mealsPossible} so far`} />}
@@ -200,7 +200,7 @@ export function ProgressScreen() {
                     trendMetric === 'protein'
                       ? { name: 'Protein', values: trend.protein, color: 'rgb(var(--c1))' }
                       : trendMetric === 'kcal'
-                        ? { name: 'Calories', values: trend.kcal, color: 'rgb(var(--ink))' }
+                        ? { name: 'Calories', values: trend.kcal, color: 'rgb(var(--clay))' }
                         : { name: 'Steps', values: trend.steps, color: 'rgb(var(--c2))' },
                   ]}
                   refLine={trendMetric === 'protein' ? who.profile.proteinMin : trendMetric === 'kcal' ? who.profile.calorieTarget : stepGoal}
@@ -222,7 +222,7 @@ export function ProgressScreen() {
                 band={[0.9, 1.1]}
                 targets={adjusts ? r.daily.map((d) => d.target) : undefined}
                 unit="kcal"
-                barClass="bg-ink/80"
+                barClass="bg-clay"
                 footer={adjusts ? 'Each day’s target follows how active that day was, so the line moves. Solid bars landed within 10% of it.' : undefined}
               />
             )}
@@ -235,7 +235,7 @@ export function ProgressScreen() {
               </div>
             )}
             {canFoods && r.topFoods.length > 0 && (
-              <section className="rounded-[24px] border border-line/80 bg-card p-4 shadow-soft">
+              <section className="rounded-[20px] bg-card p-4 shadow-soft">
                 <h2 className="text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-mute">Most eaten</h2>
                 <ol className="mt-2 space-y-2">
                   {r.topFoods.map((t, i) => (
@@ -273,7 +273,7 @@ export function ProgressScreen() {
 
 function Empty({ title, sub }: { title: string; sub: string }) {
   return (
-    <div className="rounded-[24px] border border-dashed border-line px-6 py-10 text-center">
+    <div className="rounded-[20px] border border-dashed border-line px-6 py-10 text-center">
       <p className="font-semibold">{title}</p>
       <p className="mt-1 text-sm text-ink-mute">{sub}</p>
     </div>
@@ -292,12 +292,12 @@ function Private({ name }: { name: string }) {
 function Tile({ label, value, sub, big, dot, bars, goal, barClass }: { label: string; value: string; sub?: string; big?: boolean; dot?: string; bars?: { v: number; on: boolean }[]; goal?: number; barClass?: string }) {
   const max = Math.max(goal ?? 0, ...(bars ?? []).map((b) => b.v), 1)
   return (
-    <div className="flex flex-col rounded-[24px] border border-line/80 bg-card px-4 py-3.5 shadow-soft">
-      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-mute">
+    <div className="flex flex-col rounded-[20px] bg-card px-4 py-3.5 shadow-soft">
+      <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-mute">
         {dot && <span className={`h-2 w-2 rounded-full ${dot}`} />}
         {label}
       </p>
-      <p className={`mt-1.5 font-display font-medium leading-none tracking-tight tabular ${big ? 'text-[30px]' : 'text-[24px]'}`}>{value}</p>
+      <p className={`mt-1.5 font-display font-bold leading-none tracking-tight tabular ${big ? 'text-[30px]' : 'text-[24px]'}`}>{value}</p>
       {sub && <p className="mt-1.5 text-[12px] leading-snug text-ink-mute">{sub}</p>}
       {big && bars && (
         <div className="relative mt-auto flex h-10 items-end gap-1 pt-3" aria-hidden>
@@ -345,7 +345,7 @@ function WeightCard({ member, logs }: { member: HouseholdMember; logs: WeightLog
   const sel = hover ?? points.length - 1
 
   return (
-    <section className="mt-6 rounded-3xl border border-line/80 bg-card p-4 shadow-soft" aria-label="Weight" data-testid="weight-card">
+    <section className="mt-6 rounded-3xl bg-card p-4 shadow-soft" aria-label="Weight" data-testid="weight-card">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-[15px] font-semibold">
           <Scale size={17} className="text-ink-soft" /> Weight <span className="text-[12px] font-medium text-ink-mute">· optional</span>
@@ -371,7 +371,7 @@ function WeightCard({ member, logs }: { member: HouseholdMember; logs: WeightLog
       ) : (
         <>
           <div className="mt-3 flex items-baseline gap-3">
-            <p className="font-display text-[30px] font-medium tabular">
+            <p className="font-display text-[30px] font-bold tabular">
               {points[sel].kg.toFixed(1)}
               <span className="ml-1 font-sans text-sm font-semibold text-ink-mute">kg</span>
             </p>

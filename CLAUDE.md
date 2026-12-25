@@ -83,15 +83,17 @@ Shared 7-day meal planner + food tracker for two people (Samridhi and Naina). Re
 - Never include kaddu, matar paneer, plain soy-bean sabzi, unfamiliar regional vegetable names or complicated recipes. Lauki never as a shared meal. Aloo only paired with another veg.
 - Paneer as bhurji / kadai / tikka / chilla topping / curd-cashew dip. Soy as keema / crispy chunks / cutlets.
 - Numbers are estimates — always say so; never medical advice. No guilt language. Don't encourage daily weighing.
-- Design: warm off-white, charcoal type, one muted terracotta accent, soft borders, mobile-first, one-hand use. Light and dark themes come from tokens in `src/index.css` — never hard-code a colour.
+- Design (Dec 2026, user asked for "modern like Apple Health"): iOS grouped grey background, white borderless cards, system font, one pink-red accent (`clay` token, Health's colour), coloured category headers, mobile-first, one-hand use. Light and dark (true black) themes come from tokens in `src/index.css` — never hard-code a colour.
 
-## Visual language (Dec 2026 redesign)
+## Visual language (Apple Health style, Dec 2026)
 
-- **Bento cards**: `rounded-[24px]` for cards in a list, `rounded-[28px]` for a screen's hero; `border-line/80 bg-card shadow-soft`. Big numbers in Fraunces (`font-display`) with `tabular`, small uppercase labels at 11px with a coloured dot that matches the chart/ring colour.
-- **Rings** (`src/components/Ring.tsx`): concentric activity-style rings. Home hero: outer = calories (ink), inner = protein (clay); centre says "kcal to go" or "over plan" (never alarming). Rings stop at full.
-- **Floating glass tab bar** (`BottomNav`): inset pill, `bg-card/80` + blur, active tab is an ink pill. The "Add food" button is the one clay-filled button on a screen and sits above the bar (`bottom-[calc(86px+…)]`).
-- **Meal icons**: Sunrise / Sun / Cookie / Moon tinted with the meal colour (`SLOT_META[slot].soft/text`), used on Home and Week.
-- **Home**: greeting + short date → day strip → segmented person switch (`role="tab"`) → hero rings → movement + water bento → meal cards (header inside the card, compact rows, kcal/protein on the right is the edit button "Edit <food>") → "The day in short" (insights only, numbers live in the hero).
+- **Surfaces**: `paper` = #F2F2F7 (black in dark), `card` = white (#1C1C1E in dark), cards have **no border and no real shadow** (`shadow-soft` is near-invisible). Radii: `rounded-[20px]` list cards, `rounded-[22px]` hero; `3xl` = 22px.
+- **Type**: system font stack (SF Pro on Apple, Roboto elsewhere), no web fonts. Screen titles are iOS large titles: `text-[34px] font-bold tracking-[-0.025em]`, not `font-display`. `font-display` = SF Pro Rounded, bold, only for big numbers.
+- **Card header** (the Health signature): coloured icon + coloured label, 15px semibold — Nutrition = `clay`, Movement = `chart-3` (orange), Water = `water`, meals = `SLOT_META[slot].text`.
+- **Rings** (`Ring.tsx`): track is the ring's own colour at 16%. Home: outer = calories (`clay`), inner = protein (`c1`, green). Rings stop at full; centre says "kcal to go" or "over plan" (never alarming).
+- **Tab bar** (`BottomNav`): floating frosted capsule, active tab = clay icon + label on a `sand` capsule. "Add food" is the one clay-filled button and sits above the bar (`bottom-[calc(86px+…)]`).
+- **Charts**: calories = `clay`, protein = `c1`, steps = `c2`, active kcal = `c3`. `--c1/--c2/--c3` were validated with the dataviz `validate_palette.js` for light (#FFFFFF) and dark (#1C1C1E); re-run it if you change them.
+- **Home**: grey date caption + large date title → day strip → segmented person switch (`role="tab"`) → Nutrition rings card → Movement + Water tiles → meal cards (coloured meal name, compact rows, kcal/protein on the right is the edit button "Edit <food>") → "The day in short" as a section of white insight rows.
 - **Week → Plan**: one day at a time (day picker, `week-day-pill`), four meal cards, then "The week at a glance" (main dish first, staples as "· with rice").
 - **Progress**: sticky Overview / Food / Movement / Body switch. Big tiles carry 7 tiny bars against a dashed goal. Tests visit every section.
 

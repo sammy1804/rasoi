@@ -75,7 +75,7 @@ export function InviteScreen() {
       </div>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-1 flex-col">
         <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-clay">{isNew ? 'Household created' : household.name}</p>
-        <h1 className="mt-2 font-display text-[32px] font-medium leading-tight tracking-tight">
+        <h1 className="mt-2 text-[32px] font-bold leading-tight tracking-[-0.025em]">
           {partner ? 'You’re both in.' : 'Invite your person'}
         </h1>
         <p className="mt-2 text-[15px] text-ink-soft">

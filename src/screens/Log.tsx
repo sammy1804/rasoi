@@ -52,15 +52,15 @@ export function LogScreen() {
     <div className="px-4">
       <header className="pt-safe">
         <div className="pt-5">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-mute">My log · {relativeDayLabel(date)}</p>
-          <h1 className="mt-0.5 font-display text-[28px] font-medium tracking-tight">{fmtLongDate(date)}</h1>
+          <p className="text-[13px] font-semibold text-ink-mute">My log · {relativeDayLabel(date)}</p>
+          <h1 className="mt-0.5 text-[34px] font-bold leading-tight tracking-[-0.025em]">{fmtLongDate(date)}</h1>
         </div>
         <div className="-mx-1 mt-4">
           <DayStrip date={date} onChange={setDate} />
         </div>
       </header>
 
-      <section className="mt-4 rounded-3xl border border-line/80 bg-card p-4 shadow-soft" aria-label="Totals" data-testid="log-totals">
+      <section className="mt-4 rounded-3xl bg-card p-4 shadow-soft" aria-label="Totals" data-testid="log-totals">
         <div className="flex items-baseline justify-between">
           <p className="text-[13px] font-semibold text-ink-soft">What I ate</p>
           <span className="rounded-full bg-sand px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink-mute">Estimates</span>
@@ -76,7 +76,7 @@ export function LogScreen() {
             ] as const
           ).map(([k, v, u, sub]) => (
             <div key={k}>
-              <p className={cn('font-display text-[22px] font-medium tabular', k === 'kcal' || k === 'protein' ? 'text-ink' : 'text-ink-soft')}>
+              <p className={cn('font-display text-[22px] font-bold tabular', k === 'kcal' || k === 'protein' ? 'text-ink' : 'text-ink-soft')}>
                 {fmtNum(v)}
                 <span className="font-sans text-xs text-ink-mute">{u}</span>
               </p>
@@ -116,7 +116,7 @@ export function LogScreen() {
                   <h2 className="text-[15px] font-semibold">{SLOT_META[slot].label}</h2>
                   <span className="ml-auto text-[12px] font-semibold text-ink-mute tabular">{fmtNum(sk)} kcal</span>
                 </div>
-                <ul className="overflow-hidden rounded-2xl border border-line/80 bg-card">
+                <ul className="overflow-hidden rounded-2xl bg-card">
                   {logs.map((l) => {
                     const f = foods[l.foodId]
                     return (
@@ -160,7 +160,7 @@ export function LogScreen() {
             Save a homemade recipe once — like your paneer bhurji — and log it in one tap after that.
           </div>
         ) : (
-          <ul className="overflow-hidden rounded-2xl border border-line/80 bg-card">
+          <ul className="overflow-hidden rounded-2xl bg-card">
             {myFoods.map((f) => {
               const n = nutrientsFor(f, f.defaultAmount, f.defaultUnit)
               const recipe = f.recipeId ? db.recipes[f.recipeId] : undefined

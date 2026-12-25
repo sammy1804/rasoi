@@ -30,7 +30,7 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
           <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-line" />
           <div className={cn('flex items-start gap-3 px-5 pb-2 pt-3', bare && 'sr-only')}>
             <div className="min-w-0 flex-1">
-              <Drawer.Title className="font-display text-[22px] leading-tight tracking-tight">{title}</Drawer.Title>
+              <Drawer.Title className="font-display font-bold text-[22px] leading-tight tracking-tight">{title}</Drawer.Title>
               {description ? <Drawer.Description className="mt-1 text-sm text-ink-soft">{description}</Drawer.Description> : <Drawer.Description className="sr-only">{typeof title === 'string' ? title : 'Details'}</Drawer.Description>}
             </div>
             <button

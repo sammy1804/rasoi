@@ -56,7 +56,7 @@ export function ProfileScreen() {
           <Avatar name={user!.name} hue={me.hue} size={64} />
           <div className="min-w-0 flex-1">
             <button onClick={() => setSheet('name')} className="group flex items-center gap-2 text-left">
-              <h1 className="truncate font-display text-[28px] font-medium tracking-tight">{user!.name}</h1>
+              <h1 className="truncate text-[34px] font-bold leading-tight tracking-[-0.025em]">{user!.name}</h1>
               <Pencil size={15} className="text-ink-mute group-hover:text-ink" />
             </button>
             <p className="text-[14px] text-ink-soft">
@@ -286,7 +286,7 @@ function Section({ title, action, children, id }: { title: string; action?: Reac
         <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-mute">{title}</h2>
         {action}
       </div>
-      <div className="overflow-hidden rounded-2xl border border-line/80 bg-card shadow-soft">{children}</div>
+      <div className="overflow-hidden rounded-2xl bg-card shadow-soft">{children}</div>
     </section>
   )
 }

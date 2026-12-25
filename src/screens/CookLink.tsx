@@ -25,7 +25,7 @@ export function CookLinkScreen() {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
         <p className="text-[40px]">🍽️</p>
-        <h1 className="mt-3 font-display text-[26px] font-medium">यह लिंक खुल नहीं पाया</h1>
+        <h1 className="mt-3 font-display text-[26px] font-bold">यह लिंक खुल नहीं पाया</h1>
         <p className="mt-2 text-[16px] text-ink-soft">परिवार से नया लिंक माँगें। · This link didn’t open. Ask the family to send it again.</p>
         <Button variant="outline" className="mt-6" onClick={() => navigate('/welcome')}>
           Rasoi
@@ -44,7 +44,7 @@ export function CookLinkScreen() {
       <header className="flex items-start justify-between gap-3 pt-5">
         <div className="min-w-0">
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-clay">{day.household}</p>
-          <h1 className="mt-0.5 font-display text-[30px] font-medium leading-tight tracking-tight">{hi ? `नमस्ते, ${day.cook} जी` : `Namaste, ${day.cook}`}</h1>
+          <h1 className="mt-0.5 text-[32px] font-bold leading-tight tracking-[-0.025em]">{hi ? `नमस्ते, ${day.cook} जी` : `Namaste, ${day.cook}`}</h1>
           <p className="mt-1 text-[17px] font-semibold text-ink-soft">{dayLabel(day.date, lang)}</p>
         </div>
         <Segmented

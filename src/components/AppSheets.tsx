@@ -304,7 +304,7 @@ export function InstallCard() {
   }
   return (
     <>
-      <div className="mt-3 flex items-center gap-3 rounded-2xl border border-line/80 bg-card px-3 py-2.5" data-testid="install-card">
+      <div className="mt-3 flex items-center gap-3 rounded-2xl bg-card px-3 py-2.5" data-testid="install-card">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-clay-soft text-clay">
           <Smartphone size={19} />
         </span>

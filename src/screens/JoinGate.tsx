@@ -18,7 +18,7 @@ export function JoinGate({ code }: { code: string }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
       <Avatar name={user!.name} hue={member!.hue} size={56} />
-      <h1 className="mt-6 font-display text-3xl font-medium tracking-tight">You’re already in {target!.name}</h1>
+      <h1 className="mt-6 font-display text-3xl font-bold tracking-tight">You’re already in {target!.name}</h1>
       <p className="mt-2 text-ink-soft">This device is signed in as {user!.name}. Is that you?</p>
       <div className="mt-8 space-y-2">
         <Button size="lg" block onClick={() => navigate('/', { replace: true })}>

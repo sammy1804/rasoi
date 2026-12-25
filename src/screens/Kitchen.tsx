@@ -76,7 +76,7 @@ export function CookPanel() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-line/80 bg-card p-4 shadow-soft" data-testid="cook-card">
+      <section className="rounded-3xl bg-card p-4 shadow-soft" data-testid="cook-card">
         <div className="flex items-center gap-3">
           <Avatar name={cook.name} hue={2} size={48} />
           <div className="min-w-0 flex-1">
@@ -152,7 +152,7 @@ export function CookPanel() {
         <LeaveList db={db} cook={cook} />
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-line/80 bg-card">
+      <section className="overflow-hidden rounded-2xl bg-card">
         <button onClick={() => setVideos(true)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
           <Video size={19} className="shrink-0 text-ink-soft" />
           <span className="min-w-0 flex-1">
@@ -177,7 +177,7 @@ export function CookPanel() {
 
       <MealTimesCard />
 
-      <section className="rounded-2xl border border-line/80 bg-card p-4" data-testid="cook-own-app">
+      <section className="rounded-2xl bg-card p-4" data-testid="cook-own-app">
         <p className="flex items-center gap-2 text-[15px] font-semibold">
           <Smartphone size={17} /> {cook.name}’s own app
         </p>
@@ -251,7 +251,7 @@ export function MealTimesCard() {
       </div>
       <div className="grid grid-cols-4 gap-1.5">
         {MEAL_SLOTS.map((s) => (
-          <div key={s} className="rounded-2xl border border-line/80 bg-card px-2 py-2.5 text-center">
+          <div key={s} className="rounded-2xl bg-card px-2 py-2.5 text-center">
             <span className={cn('mx-auto block h-1.5 w-1.5 rounded-full', SLOT_META[s].dot)} />
             <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-ink-mute">{SLOT_META[s].label}</p>
             <p className="text-[14px] font-semibold tabular">{fmtTime(times[s])}</p>

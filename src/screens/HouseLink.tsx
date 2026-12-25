@@ -43,7 +43,7 @@ export function HouseLinkScreen() {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
         <p className="text-[40px]">🏠</p>
-        <h1 className="mt-3 font-display text-[26px] font-medium">यह लिंक खुल नहीं पाया</h1>
+        <h1 className="mt-3 font-display text-[26px] font-bold">यह लिंक खुल नहीं पाया</h1>
         <p className="mt-2 text-[16px] text-ink-soft">परिवार से नया लिंक माँगें। · This link didn’t open. Ask the family to send it again.</p>
         <Button variant="outline" className="mt-6" onClick={() => navigate('/welcome')}>
           Rasoi
@@ -62,7 +62,7 @@ export function HouseLinkScreen() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pb-[max(24px,env(safe-area-inset-bottom))] pt-safe" data-testid="house-link">
       <p className="pt-8 text-[13px] font-semibold uppercase tracking-[0.14em] text-clay">Rasoi</p>
-      <h1 className="mt-2 font-display text-[32px] font-medium leading-tight tracking-tight">{hi ? 'नमस्ते! 🙏' : 'Namaste! 🙏'}</h1>
+      <h1 className="mt-2 text-[32px] font-bold leading-tight tracking-[-0.025em]">{hi ? 'नमस्ते! 🙏' : 'Namaste! 🙏'}</h1>
       <p className="mt-2 text-[17px] leading-relaxed text-ink-soft">
         {hi ? 'इस घर ने आपको अपनी रसोई में जोड़ा है। यहाँ रोज़ का खाना, कितना बनाना है और वीडियो दिखेंगे।' : 'This house has added you to their kitchen. You’ll see each day’s menu here, how much to make, and recipe videos.'}
       </p>

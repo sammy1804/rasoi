@@ -23,7 +23,7 @@ export function Rings({ tracks, size = 132, stroke = 12, gap = 4, children, labe
           const pct = t.max > 0 ? Math.max(0, Math.min(1, t.value / t.max)) : 0
           return (
             <g key={i}>
-              <circle cx={c} cy={c} r={r} fill="none" stroke="rgb(var(--sand))" strokeWidth={stroke} />
+              <circle cx={c} cy={c} r={r} fill="none" stroke={t.color} strokeOpacity={0.16} strokeWidth={stroke} />
               <motion.circle
                 cx={c}
                 cy={c}

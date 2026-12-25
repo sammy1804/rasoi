@@ -651,7 +651,7 @@ function Welcome({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.5 }}
-          className="mt-10 font-display text-[44px] font-medium leading-[1.02] tracking-[-0.02em]"
+          className="mt-10 font-display text-[44px] font-bold leading-[1.02] tracking-[-0.02em]"
         >
           Eat better.
           <br />
@@ -745,7 +745,7 @@ function PlateArt() {
 function Screen({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) {
   return (
     <div className="flex flex-1 flex-col pt-2">
-      <h1 className="font-display text-[30px] font-medium leading-tight tracking-tight">{title}</h1>
+      <h1 className="text-[32px] font-bold leading-tight tracking-[-0.025em]">{title}</h1>
       {sub && <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{sub}</p>}
       <div className="mt-6 flex flex-1 flex-col">{children}</div>
     </div>

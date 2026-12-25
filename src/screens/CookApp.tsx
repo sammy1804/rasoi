@@ -119,7 +119,7 @@ export function CookApp() {
       <header className="flex items-start justify-between gap-3 pt-5">
         <div className="min-w-0">
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-clay">Rasoi · {hi ? 'कुक' : 'Cook'}</p>
-          <h1 className="mt-0.5 font-display text-[30px] font-medium leading-tight tracking-tight">{hi ? `नमस्ते, ${cookAccount.name} जी` : `Namaste, ${cookAccount.name}`}</h1>
+          <h1 className="mt-0.5 text-[32px] font-bold leading-tight tracking-[-0.025em]">{hi ? `नमस्ते, ${cookAccount.name} जी` : `Namaste, ${cookAccount.name}`}</h1>
         </div>
         <Segmented
           size="sm"
@@ -136,7 +136,7 @@ export function CookApp() {
       {houses.length === 0 ? (
         <section className="mt-8 rounded-3xl border border-dashed border-line px-6 py-9 text-center" data-testid="cook-empty">
           <p className="text-[44px] leading-none">🏠</p>
-          <h2 className="mt-4 font-display text-[24px] font-medium leading-tight">{hi ? 'अपना पहला घर जोड़ें' : 'Add your first house'}</h2>
+          <h2 className="mt-4 font-display text-[24px] font-bold leading-tight">{hi ? 'अपना पहला घर जोड़ें' : 'Add your first house'}</h2>
           <p className="mx-auto mt-2 max-w-xs text-[15px] leading-relaxed text-ink-soft">
             {hi ? 'जिस घर में खाना बनाती हैं, उनसे “घर का लिंक” या कोड माँगें। आप कई घर जोड़ सकती हैं।' : 'Ask the family you cook for to send their house link or code. You can add as many houses as you work at.'}
           </p>
@@ -209,7 +209,7 @@ export function CookApp() {
               <section key={h.id} data-testid="cook-house">
                 <div className="mb-2.5 flex items-end justify-between gap-3 px-1">
                   <div className="min-w-0">
-                    <h2 className="truncate font-display text-[22px] font-medium leading-tight">{h.name}</h2>
+                    <h2 className="truncate font-display text-[22px] font-bold leading-tight">{h.name}</h2>
                     <p className="truncate text-[14px] text-ink-soft">{h.people.join(', ')}</p>
                   </div>
                   <button onClick={() => setTimings(h)} className="shrink-0 rounded-full bg-sand px-3 py-1.5 text-[13px] font-semibold text-ink-soft hover:text-ink focus-ring">
@@ -228,7 +228,7 @@ export function CookApp() {
 
           <section className="mt-8">
             <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-mute">{hi ? 'मेरे घर' : 'My houses'}</h2>
-            <ul className="overflow-hidden rounded-2xl border border-line/80 bg-card" data-testid="my-houses">
+            <ul className="overflow-hidden rounded-2xl bg-card" data-testid="my-houses">
               {houses.map((h) => (
                 <li key={h.id} className="border-t border-line/60 px-4 py-3 first:border-t-0">
                   <div className="flex items-start gap-3">

@@ -3,69 +3,69 @@
 @tailwind utilities;
 
 :root {
-  --paper: 250 247 242;      /* warm off-white */
-  --card: 255 254 251;
-  --sand: 243 238 229;
-  --line: 232 225 213;
-  --ink: 31 29 26;           /* charcoal */
-  --ink-soft: 92 86 78;
-  --ink-mute: 148 140 128;
-  --clay: 184 92 56;         /* the one muted accent: terracotta */
-  --clay-soft: 246 230 220;
-  --clay-deep: 140 66 38;
-  --m-breakfast: 214 154 52; /* turmeric */
-  --m-lunch: 122 140 92;     /* curry leaf */
-  --m-lunch-text: 78 91 51;
-  --m-snack: 198 106 120;    /* rose */
-  --m-dinner: 98 98 150;     /* dusk */
-  --water: 91 135 166;
-  --water-fill: 127 166 194;
-  --danger: 162 59 34;
-  --danger-bg: 247 227 222;
-  --h0-bg: 239 217 203; --h0-fg: 140 66 38;  --h0-solid: 184 92 56;
-  --h1-bg: 220 224 238; --h1-fg: 63 74 122;  --h1-solid: 98 98 154;
-  --h2-bg: 227 230 214; --h2-fg: 78 91 51;   --h2-solid: 122 140 92;
+  --paper: 242 242 247;      /* iOS grouped background */
+  --card: 255 255 255;
+  --sand: 232 232 237;       /* fills: tracks, chips, segmented controls */
+  --line: 226 226 231;
+  --ink: 0 0 0;
+  --ink-soft: 72 72 76;
+  --ink-mute: 128 128 134;
+  --clay: 230 34 80;         /* the one accent: Health pink-red */
+  --clay-soft: 255 233 238;
+  --clay-deep: 186 18 58;
+  --m-breakfast: 255 149 0;  /* orange */
+  --m-lunch: 52 199 89;      /* green */
+  --m-lunch-text: 30 130 58;
+  --m-snack: 175 82 222;     /* purple */
+  --m-dinner: 88 86 214;     /* indigo */
+  --water: 0 145 220;
+  --water-fill: 50 173 230;
+  --danger: 215 0 21;
+  --danger-bg: 255 230 230;
+  --h0-bg: 255 226 233; --h0-fg: 186 18 58;  --h0-solid: 230 34 80;
+  --h1-bg: 226 226 250; --h1-fg: 64 62 170;  --h1-solid: 88 86 214;
+  --h2-bg: 220 245 226; --h2-fg: 30 130 58;  --h2-solid: 52 199 89;
   --on-clay: 255 255 255;
-  --c1: 184 92 56; --c2: 86 82 184; --c3: 169 122 28; /* validated chart palette */
+  --c1: 36 160 120; --c2: 88 86 214; --c3: 212 108 0; /* validated chart palette */
   --wa: 31 122 77;
-  --shadow: 31 29 26;
+  --shadow: 0 0 0;
   color-scheme: light;
 }
 
-/* Dark kitchen at night: same warmth, lower glare. */
+/* Dark: true black like iOS, cards lifted to #1C1C1E. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: 23 21 19; --card: 33 30 27; --sand: 44 40 36; --line: 58 53 47;
-    --ink: 242 236 227; --ink-soft: 200 192 181; --ink-mute: 146 138 127;
-    --clay: 222 128 92; --clay-soft: 68 40 30; --clay-deep: 244 168 136;
-    --m-breakfast: 226 172 80; --m-lunch: 152 172 120; --m-lunch-text: 186 204 150; --m-snack: 220 134 148; --m-dinner: 146 146 204;
-    --water: 140 180 208; --water-fill: 110 150 180;
-    --danger: 244 150 126; --danger-bg: 72 34 26;
-    --h0-bg: 76 46 34; --h0-fg: 240 176 146; --h0-solid: 222 128 92;
-    --h1-bg: 44 48 76; --h1-fg: 176 184 236; --h1-solid: 146 146 204;
-    --h2-bg: 50 56 38; --h2-fg: 190 206 152; --h2-solid: 152 172 120;
-    --on-clay: 23 21 19;
-    --c1: 201 106 70; --c2: 133 128 224; --c3: 185 141 46;
+    --paper: 0 0 0; --card: 28 28 30; --sand: 44 44 46; --line: 52 52 55;
+    --ink: 255 255 255; --ink-soft: 215 215 220; --ink-mute: 152 152 158;
+    --clay: 255 55 95; --clay-soft: 72 18 32; --clay-deep: 255 140 165;
+    --m-breakfast: 255 159 10; --m-lunch: 48 209 88; --m-lunch-text: 110 225 140; --m-snack: 191 90 242; --m-dinner: 110 108 240;
+    --water: 90 200 250; --water-fill: 64 156 255;
+    --danger: 255 105 97; --danger-bg: 72 20 20;
+    --h0-bg: 72 18 32; --h0-fg: 255 140 165; --h0-solid: 255 55 95;
+    --h1-bg: 36 36 80; --h1-fg: 170 168 255; --h1-solid: 110 108 240;
+    --h2-bg: 20 60 32; --h2-fg: 110 225 140; --h2-solid: 48 209 88;
+    --on-clay: 255 255 255;
+    --c1: 47 180 135; --c2: 125 122 255; --c3: 219 122 0;
     --wa: 37 140 88;
     --shadow: 0 0 0;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --paper: 23 21 19; --card: 33 30 27; --sand: 44 40 36; --line: 58 53 47;
-  --ink: 242 236 227; --ink-soft: 200 192 181; --ink-mute: 146 138 127;
-  --clay: 222 128 92; --clay-soft: 68 40 30; --clay-deep: 244 168 136;
-  --m-breakfast: 226 172 80; --m-lunch: 152 172 120; --m-lunch-text: 186 204 150; --m-snack: 220 134 148; --m-dinner: 146 146 204;
-  --water: 140 180 208; --water-fill: 110 150 180;
-  --danger: 244 150 126; --danger-bg: 72 34 26;
-  --h0-bg: 76 46 34; --h0-fg: 240 176 146; --h0-solid: 222 128 92;
-  --h1-bg: 44 48 76; --h1-fg: 176 184 236; --h1-solid: 146 146 204;
-  --h2-bg: 50 56 38; --h2-fg: 190 206 152; --h2-solid: 152 172 120;
-  --on-clay: 23 21 19;
-  --c1: 201 106 70; --c2: 133 128 224; --c3: 185 141 46;
-  --wa: 37 140 88;
-  --shadow: 0 0 0;
-  color-scheme: dark;
+  --paper: 0 0 0; --card: 28 28 30; --sand: 44 44 46; --line: 52 52 55;
+    --ink: 255 255 255; --ink-soft: 215 215 220; --ink-mute: 152 152 158;
+    --clay: 255 55 95; --clay-soft: 72 18 32; --clay-deep: 255 140 165;
+    --m-breakfast: 255 159 10; --m-lunch: 48 209 88; --m-lunch-text: 110 225 140; --m-snack: 191 90 242; --m-dinner: 110 108 240;
+    --water: 90 200 250; --water-fill: 64 156 255;
+    --danger: 255 105 97; --danger-bg: 72 20 20;
+    --h0-bg: 72 18 32; --h0-fg: 255 140 165; --h0-solid: 255 55 95;
+    --h1-bg: 36 36 80; --h1-fg: 170 168 255; --h1-solid: 110 108 240;
+    --h2-bg: 20 60 32; --h2-fg: 110 225 140; --h2-solid: 48 209 88;
+    --on-clay: 255 255 255;
+    --c1: 47 180 135; --c2: 125 122 255; --c3: 219 122 0;
+    --wa: 37 140 88;
+    --shadow: 0 0 0;
+    color-scheme: dark;
 }
 
 html, body, #root { height: 100%; }
@@ -73,7 +73,7 @@ body {
   @apply bg-paper text-ink font-sans antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
-  font-feature-settings: 'ss01', 'cv11';
+  letter-spacing: -0.005em;
 }
 button { -webkit-user-select: none; user-select: none; }
 input, textarea, select { font-size: 16px; } /* prevents iOS zoom */

@@ -34,8 +34,8 @@ export function WeekScreen() {
     <div className="px-4">
       <header className="pt-safe">
         <div className="pt-5">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-mute">{household?.name} · kitchen</p>
-          <h1 className="mt-0.5 font-display text-[28px] font-medium tracking-tight">
+          <p className="text-[13px] font-semibold text-ink-mute">{household?.name} · kitchen</p>
+          <h1 className="mt-0.5 text-[34px] font-bold leading-tight tracking-[-0.025em]">
             {section === 'plan' ? 'Weekly plan' : section === 'groceries' ? 'Groceries' : section === 'budget' ? 'Budget' : cook ? cook.name : 'Your cook'}
           </h1>
         </div>
@@ -117,7 +117,7 @@ function WeekPlan() {
       <motion.div key={`${dayIdx}${mode}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} data-testid={`week-day-${dayIdx}`}>
         <div className="mt-5 flex items-end justify-between gap-3 px-1">
           <div>
-            <h2 className="flex items-center gap-2 font-display text-[26px] font-medium leading-tight tracking-tight">
+            <h2 className="flex items-center gap-2 font-display text-[26px] font-bold leading-tight tracking-tight">
               {WEEKDAY_NAMES[dayIdx]}
               {isToday && <span className="rounded-full bg-clay px-2 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wide text-clay-on">Today</span>}
             </h2>
@@ -147,7 +147,7 @@ function WeekPlan() {
       {/* The week at a glance: the main dishes, one line a day */}
       <section className="mt-7" aria-label="The week at a glance">
         <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-mute">The week at a glance</h2>
-        <ul className="overflow-hidden rounded-[24px] border border-line/80 bg-card shadow-soft">
+        <ul className="overflow-hidden rounded-[20px] bg-card shadow-soft">
           {dates.map((dt, i) => {
             const lunch = mainDish(mealFor(db, me.householdId, i as Weekday, 'lunch'), foods)
             const dinner = mainDish(mealFor(db, me.householdId, i as Weekday, 'dinner'), foods)
@@ -263,7 +263,7 @@ function PlanMealCard({ slot, meal, mode, member, db, date, onOpen, label }: { s
   }
   const kcal = mode === 'mine' ? plannedKcal(meal, member, db, date) : 0
   return (
-    <button onClick={onOpen} aria-label={label} className="block w-full overflow-hidden rounded-[24px] border border-line/80 bg-card text-left shadow-soft transition hover:border-ink/20 active:scale-[0.995] focus-ring">
+    <button onClick={onOpen} aria-label={label} className="block w-full overflow-hidden rounded-[20px] bg-card text-left shadow-soft transition hover:border-ink/20 active:scale-[0.995] focus-ring">
       <span className="flex items-center gap-3 px-3.5 pb-1.5 pt-3">
         <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-2xl', meta.soft, meta.text)}>
           <Icon size={17} strokeWidth={2.2} />

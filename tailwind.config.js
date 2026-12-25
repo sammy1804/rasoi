@@ -35,13 +35,14 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans Variable"', 'system-ui', 'sans-serif'],
-        display: ['"Fraunces Variable"', 'Georgia', 'serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'system-ui', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'sans-serif'],
+        // Big numbers: SF Pro Rounded on Apple devices, the system face elsewhere.
+        display: ['ui-rounded', '"SF Pro Rounded"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
       },
-      borderRadius: { xl: '14px', '2xl': '20px', '3xl': '28px' },
+      borderRadius: { xl: '12px', '2xl': '18px', '3xl': '22px' },
       boxShadow: {
-        soft: '0 1px 2px rgb(var(--shadow) / 0.04), 0 4px 16px -8px rgb(var(--shadow) / 0.10)',
-        lift: '0 2px 4px rgb(var(--shadow) / 0.05), 0 12px 32px -12px rgb(var(--shadow) / 0.22)',
+        soft: '0 1px 1px rgb(var(--shadow) / 0.02)',
+        lift: '0 1px 2px rgb(var(--shadow) / 0.06), 0 10px 30px -8px rgb(var(--shadow) / 0.18)',
       },
       keyframes: {
         pulseDot: { '0%,100%': { opacity: 1, transform: 'scale(1)' }, '50%': { opacity: 0.35, transform: 'scale(0.8)' } },

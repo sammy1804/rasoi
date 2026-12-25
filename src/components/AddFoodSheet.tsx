@@ -537,7 +537,7 @@ function NutritionCard({ n, label = 'Estimated nutrition' }: { n: { kcal: number
           ] as const
         ).map(([k, v, u]) => (
           <div key={k}>
-            <p className={cn('font-display text-xl font-medium tabular', k === 'kcal' || k === 'protein' ? 'text-ink' : 'text-ink-soft')}>
+            <p className={cn('font-display text-xl font-bold tabular', k === 'kcal' || k === 'protein' ? 'text-ink' : 'text-ink-soft')}>
               {v < 10 && k !== 'kcal' ? Math.round(v * 10) / 10 : Math.round(v)}
               <span className="text-xs font-sans text-ink-mute">{u}</span>
             </p>
