@@ -12,11 +12,10 @@ import { cn, fmtNum } from '@/lib/utils'
 
 export function ChartCard({ title, readout, children, footer, testId }: { title: string; readout?: ReactNode; children: ReactNode; footer?: ReactNode; testId?: string }) {
   return (
-    <section className="rounded-3xl bg-card p-4 shadow-soft" aria-label={title} data-testid={testId}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-mute">{title}</h2>
-        {readout && <span className="text-right text-[12px] text-ink-mute tabular">{readout}</span>}
-      </div>
+    <section className="rounded-[20px] bg-card p-4 shadow-soft" aria-label={title} data-testid={testId}>
+      <h2 className="text-[16px] font-semibold leading-tight tracking-[-0.01em]">{title}</h2>
+      {/* one steady line under the title: the goal, or the value of the bar you tapped */}
+      {readout !== undefined && <p className="mt-0.5 min-h-[18px] text-[13px] leading-snug text-ink-mute tabular">{readout}</p>}
       {children}
       {footer && <div className="mt-3 text-[12px] leading-relaxed text-ink-mute">{footer}</div>}
     </section>
@@ -68,11 +67,11 @@ export function DailyBars({
             {targets ? ` of ${fmtNum(targets[sel])}` : ''}
           </>
         ) : targets ? (
-          'line over each bar = that day’s target'
+          'The line over each bar is that day’s target'
         ) : band ? (
-          `band = target ±10%`
+          `Green band: within 10% of target`
         ) : (
-          `dashed = ${fmtNum(ref)} ${unit}`
+          `Dashed line: ${fmtNum(ref)} ${unit}`
         )
       }
     >
@@ -257,7 +256,7 @@ export function LineChart({
         <b className="text-ink">{labels[sel]}</b> · {series.map((s) => `${series.length > 1 ? s.name + ' ' : ''}${s.values[sel] === null ? '—' : format(s.values[sel] as number)}`).join(' · ')}
       </>
     ) : refLabel ? (
-      `dashed = ${refLabel}`
+      `Dashed line: ${refLabel}`
     ) : undefined
   return (
     <ChartCard

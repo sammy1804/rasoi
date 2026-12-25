@@ -14,7 +14,9 @@ import { NAINA_PROFILE, SAMRIDHI_PROFILE, buildDemo } from '@/data/demo'
 import { getSyncStatus, isLinked, joinRemote, linkHousehold } from '@/sync'
 import { DEFAULT_MEAL_TIMES, checkJoin, createCookAccount, createHousehold, joinHousehold, membersOf, switchUser, type CookInput } from '@/data/repository'
 import { CookForm, MealTimesEditor, emptyCook } from './Kitchen'
-import { hueOf } from '@/app/meta'
+import { SLOT_META, hueOf } from '@/app/meta'
+import { IconTile, MEAL_ICON } from '@/components/icons'
+import { Rings } from '@/components/Ring'
 import type { Activity, CookLanguage, Diet, Goal, MealSlot, PortionStyle, Profile } from '@/data/types'
 import { useSession } from '@/hooks/useSession'
 import { todayISO } from '@/lib/dates'
@@ -722,7 +724,7 @@ function Welcome({
                 <button
                   key={p.userId}
                   onClick={() => onContinue(p.userId)}
-                  className="flex items-center gap-2.5 rounded-2xl border border-line bg-card px-3 py-2.5 text-left transition hover:border-ink/30 focus-ring"
+                  className="flex items-center gap-2.5 rounded-2xl bg-card px-3 py-2.5 text-left shadow-soft transition active:scale-[0.98] focus-ring"
                 >
                   <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full font-display font-semibold', hueOf(p.hue).bg, hueOf(p.hue).text)}>{p.name.charAt(0)}</span>
                   <span className="min-w-0">
@@ -762,31 +764,43 @@ function Welcome({
   )
 }
 
+/** A small preview of the app: today's rings with the four meals around them. */
 function PlateArt() {
-  const items = [
-    { c: 'bg-meal-breakfast', x: -64, y: -8, s: 46, d: 0.15 },
-    { c: 'bg-meal-lunch', x: 8, y: -34, s: 58, d: 0.22 },
-    { c: 'bg-meal-snack', x: 66, y: 6, s: 38, d: 0.29 },
-    { c: 'bg-meal-dinner', x: -8, y: 34, s: 50, d: 0.36 },
+  const meals = [
+    { slot: 'breakfast' as const, x: -86, y: -46, d: 0.2 },
+    { slot: 'lunch' as const, x: 86, y: -46, d: 0.28 },
+    { slot: 'snack' as const, x: -86, y: 46, d: 0.36 },
+    { slot: 'dinner' as const, x: 86, y: 46, d: 0.44 },
   ]
   return (
-    <div className="relative mx-auto h-48 w-48" aria-hidden>
+    <div className="relative mx-auto h-48 w-full max-w-[300px]" aria-hidden>
       <motion.div
         initial={{ scale: 0.85, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 160, damping: 18 }}
-        className="absolute inset-0 rounded-full border border-line bg-card shadow-lift"
-      />
-      <div className="absolute inset-5 rounded-full border border-dashed border-line" />
-      {items.map((it, i) => (
-        <motion.span
-          key={i}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 0.9 }}
-          transition={{ delay: it.d, type: 'spring', stiffness: 260, damping: 16 }}
-          className={cn('absolute left-1/2 top-1/2 rounded-full', it.c)}
-          style={{ width: it.s, height: it.s, marginLeft: it.x - it.s / 2, marginTop: it.y - it.s / 2 }}
+        className="absolute left-1/2 top-1/2 -ml-[78px] -mt-[78px] grid h-[156px] w-[156px] place-items-center rounded-full bg-card shadow-lift"
+      >
+        <Rings
+          size={128}
+          stroke={13}
+          gap={4}
+          tracks={[
+            { value: 0.72, max: 1, color: 'rgb(var(--clay))' },
+            { value: 0.58, max: 1, color: 'rgb(var(--c1))' },
+          ]}
         />
+      </motion.div>
+      {meals.map((m) => (
+        <motion.span
+          key={m.slot}
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: m.d, type: 'spring', stiffness: 260, damping: 16 }}
+          className="absolute left-1/2 top-1/2"
+          style={{ marginLeft: m.x - 24, marginTop: m.y - 24 }}
+        >
+          <IconTile icon={MEAL_ICON[m.slot]} tone={SLOT_META[m.slot].dot} size={48} className="shadow-lift" />
+        </motion.span>
       ))}
     </div>
   )

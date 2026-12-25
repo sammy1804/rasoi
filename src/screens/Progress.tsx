@@ -111,18 +111,21 @@ export function ProgressScreen() {
         </div>
       </header>
 
-      <Segmented
-        size="sm"
-        className="sticky top-[max(8px,env(safe-area-inset-top))] z-10 mt-4 shadow-soft"
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: 'overview', label: 'Overview' },
-          { value: 'food', label: 'Food' },
-          { value: 'move', label: 'Movement' },
-          { value: 'body', label: 'Body' },
-        ]}
-      />
+      {/* frosted strip so the charts don't show through the switch while scrolling */}
+      <div className="sticky top-0 z-10 -mx-4 mt-2 bg-paper/85 px-4 pb-2 pt-[max(8px,env(safe-area-inset-top))] backdrop-blur-xl">
+        <Segmented
+          size="sm"
+          className="shadow-soft"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'overview', label: 'Overview' },
+            { value: 'food', label: 'Food' },
+            { value: 'move', label: 'Movement' },
+            { value: 'body', label: 'Body' },
+          ]}
+        />
+      </div>
 
       <motion.div key={`${weekStart}${whoId}${tab}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className="mt-4 space-y-3">
         {tab === 'body' ? (
@@ -169,7 +172,7 @@ export function ProgressScreen() {
             {canMeals && <MealGrid grid={r.slotGrid} />}
             {isMine && together && (
               <LineChart
-                title="Both of you · protein"
+                title="Protein, both of you"
                 testId="chart-together"
                 labels={WEEKDAY_SHORT.map((d) => d.charAt(0))}
                 series={together}
@@ -193,7 +196,7 @@ export function ProgressScreen() {
                   ]}
                 />
                 <LineChart
-                  title="Last 4 weeks · daily average"
+                  title="Last 4 weeks, daily average"
                   testId="chart-trend"
                   labels={trend.labels}
                   series={[
@@ -236,7 +239,7 @@ export function ProgressScreen() {
             )}
             {canFoods && r.topFoods.length > 0 && (
               <section className="rounded-[20px] bg-card p-4 shadow-soft">
-                <h2 className="text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-mute">Most eaten</h2>
+                <h2 className="text-[16px] font-semibold tracking-[-0.01em]">Most eaten</h2>
                 <ol className="mt-2 space-y-2">
                   {r.topFoods.map((t, i) => (
                     <li key={t.food.id} className="flex items-center gap-3 text-[14px]">
@@ -248,7 +251,7 @@ export function ProgressScreen() {
                 </ol>
                 {r.veg.length > 0 && (
                   <>
-                    <h2 className="mt-4 text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-mute">Vegetables this week</h2>
+                    <h2 className="mt-5 text-[16px] font-semibold tracking-[-0.01em]">Vegetables this week</h2>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {r.veg.map((v) => (
                         <span key={v} className="rounded-full bg-meal-lunch/10 px-2.5 py-1 text-[12px] font-semibold capitalize text-meal-lunch-text">

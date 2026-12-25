@@ -35,7 +35,7 @@ export function WeekScreen() {
     <div className="px-4">
       <header className="pt-safe">
         <div className="pt-5">
-          <p className="text-[13px] font-semibold text-ink-mute">{household?.name} · kitchen</p>
+          <p className="text-[13px] font-semibold text-ink-mute">{household?.name ?? 'Our'} kitchen</p>
           <h1 className="mt-0.5 text-[34px] font-bold leading-tight tracking-[-0.025em]">
             {section === 'plan' ? 'Weekly plan' : section === 'groceries' ? 'Groceries' : section === 'budget' ? 'Budget' : cook ? cook.name : 'Your cook'}
           </h1>
@@ -154,16 +154,16 @@ function WeekPlan() {
             const dinner = mainDish(mealFor(db, me.householdId, i as Weekday, 'dinner'), foods)
             return (
               <li key={dt} className="border-t border-line/60 first:border-t-0">
-                <button onClick={() => setDayIdx(i)} className={cn('flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-sand/40', i === dayIdx && 'bg-sand/50')}>
+                <button onClick={() => setDayIdx(i)} className={cn('flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-sand/40', i === dayIdx && 'bg-sand/50')}>
                   <span className={cn('w-9 shrink-0 text-[12px] font-bold uppercase tracking-wide', dt === today ? 'text-clay' : 'text-ink-mute')}>{WEEKDAY_NAMES[i].slice(0, 3)}</span>
-                  <span className="min-w-0 flex-1 text-[13.5px] leading-snug">
-                    <span className="flex items-center gap-1.5 truncate">
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-meal-lunch" />
-                      <span className="truncate">{lunch}</span>
+                  <span className="min-w-0 flex-1 space-y-0.5 text-[13.5px] leading-snug">
+                    <span className="flex items-baseline gap-1.5">
+                      <span className="h-1.5 w-1.5 shrink-0 -translate-y-[2px] rounded-full bg-meal-lunch" />
+                      <span className="line-clamp-2">{lunch}</span>
                     </span>
-                    <span className="flex items-center gap-1.5 truncate">
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-meal-dinner" />
-                      <span className="truncate text-ink-soft">{dinner}</span>
+                    <span className="flex items-baseline gap-1.5">
+                      <span className="h-1.5 w-1.5 shrink-0 -translate-y-[2px] rounded-full bg-meal-dinner" />
+                      <span className="line-clamp-2 text-ink-soft">{dinner}</span>
                     </span>
                   </span>
                   <ChevronRight size={15} className="shrink-0 text-ink-mute" />
@@ -228,10 +228,12 @@ function mainDish(meal: Meal | undefined, foods: Record<string, Food>): string {
   const items = (meal?.items ?? []).filter((it) => !it.onlyFor && !it.optional).map((it) => foods[it.foodId]).filter(Boolean)
   if (!items.length) return 'Nothing planned'
   const staple = (f: Food) => f.tags?.includes('staple')
-  const mains = items.filter((f) => !staple(f)).slice(0, 2).map((f) => f.name)
+  // short names for a glance: "Dal (arhar / mixed)" → "Dal"
+  const short = (f: Food) => f.name.replace(/\s*\(.*\)/, '')
+  const mains = items.filter((f) => !staple(f)).slice(0, 2).map(short)
   const base = items.find(staple)
   const baseName = base ? base.name.replace(/\s*\(.*\)/, '').toLowerCase() : ''
-  if (!mains.length) return items.map((f) => f.name).join(' + ')
+  if (!mains.length) return items.map(short).join(' + ')
   return mains.join(' + ') + (base ? ` · with ${baseName}` : '')
 }
 

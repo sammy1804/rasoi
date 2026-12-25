@@ -200,9 +200,11 @@ export function LogScreen() {
         animate={{ scale: 1, opacity: 1 }}
         whileTap={{ scale: 0.94 }}
         onClick={() => setSay(true)}
-        className="fixed bottom-[calc(86px+max(10px,env(safe-area-inset-bottom)))] right-[max(16px,calc(50vw-224px+16px))] z-20 flex h-14 items-center gap-2 rounded-full bg-clay pl-4 pr-5 text-[15px] font-semibold text-clay-on shadow-lift focus-ring"
+        className="fixed bottom-[calc(86px+max(10px,env(safe-area-inset-bottom)))] right-[max(16px,calc(50vw-224px+16px))] z-20 grid h-[58px] w-[58px] place-items-center rounded-full bg-clay text-clay-on shadow-lift focus-ring"
+        aria-label="Add food"
+        title="Add food"
       >
-        <Plus size={20} strokeWidth={2.5} /> Add food
+        <Plus size={28} strokeWidth={2.5} />
       </motion.button>
 
       <LogSheet target={target} member={me} onClose={() => setTarget(null)} />

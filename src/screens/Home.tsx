@@ -262,10 +262,11 @@ export function HomeScreen() {
           animate={{ scale: 1, opacity: 1 }}
           whileTap={{ scale: 0.94 }}
           onClick={() => setSay({})}
-          className="fixed bottom-[calc(86px+max(10px,env(safe-area-inset-bottom)))] right-[max(16px,calc(50vw-224px+16px))] z-20 flex h-14 items-center gap-2 rounded-full bg-clay pl-4 pr-5 text-[15px] font-semibold text-clay-on shadow-lift focus-ring"
+          className="fixed bottom-[calc(86px+max(10px,env(safe-area-inset-bottom)))] right-[max(16px,calc(50vw-224px+16px))] z-20 grid h-[58px] w-[58px] place-items-center rounded-full bg-clay text-clay-on shadow-lift focus-ring"
           aria-label="Add food"
+          title="Add food"
         >
-          <Plus size={20} strokeWidth={2.5} /> Add food
+          <Plus size={28} strokeWidth={2.5} />
         </motion.button>
       )}
 
@@ -530,13 +531,13 @@ function MealSection({
   const photos = [...new Set([...sl.planned.map((r) => r.log?.photoId), ...sl.extras.map((l) => l.photoId)].filter(Boolean))].map((id) => getPhoto(id)).filter(Boolean) as string[]
   const kcal = [...sl.planned.map((r) => r.log), ...sl.extras].reduce((sum, l) => sum + (l && l.status !== 'skipped' ? l.nutrients.kcal : 0), 0)
   return (
-    <section aria-label={meta.label} data-testid={`slot-${sl.slot}`} className={cn('overflow-hidden rounded-[20px] border bg-card shadow-soft transition-colors', now && !sl.done ? 'border-clay/40' : 'border-transparent')}>
+    <section aria-label={meta.label} data-testid={`slot-${sl.slot}`} className={cn('overflow-hidden rounded-[20px] bg-card shadow-soft transition-shadow', now && !sl.done && `ring-2 ${meta.ring}`)}>
       <div className="flex items-center gap-3 px-3.5 pb-2 pt-3">
         <IconTile icon={MEAL_ICON[sl.slot]} tone={meta.dot} size={38} />
         <div className="min-w-0 flex-1">
           <h3 className={cn('flex items-center gap-2 text-[16px] font-semibold leading-tight tracking-tight', meta.text)}>
             {meta.label}
-            {now && !sl.done && <span className="rounded-full bg-clay px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-clay-on">Now</span>}
+            {now && !sl.done && <span className={cn('rounded-full px-1.5 py-px text-[10px] font-bold uppercase tracking-wide', meta.soft, meta.text)}>Now</span>}
           </h3>
           <p className="text-[12px] text-ink-mute tabular">
             {meta.time}

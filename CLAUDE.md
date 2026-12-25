@@ -106,7 +106,9 @@ Shared 7-day meal planner + food tracker for two people (Samridhi and Naina). Re
 - **Ticks** (`StatusCheck`, `tone`): filled in the meal's colour, like iOS Reminders.
 - **Card header** (the Health signature): coloured icon + coloured label, 15px semibold — Nutrition = `clay`, Movement = `chart-3` (orange), Water = `water`, meals = `SLOT_META[slot].text`.
 - **Rings** (`Ring.tsx`): track is the ring's own colour at 16%. Home: outer = calories (`clay`), inner = protein (`c1`, green). Rings stop at full; centre says "kcal to go" or "over plan" (never alarming).
-- **Tab bar** (`BottomNav`): floating frosted capsule, active tab = clay icon + label on a `sand` capsule. "Add food" is the one clay-filled button and sits above the bar (`bottom-[calc(86px+…)]`).
+- **Tab bar** (`BottomNav`): floating frosted capsule, active tab = clay icon + label on a `sand` capsule. "Add food" is the one clay-filled button: a round 58px "+" (aria-label "Add food") above the bar (`bottom-[calc(86px+…)]`). The current meal gets a ring in its own colour (`SLOT_META[slot].ring`) and a "Now" pill in its soft colour, never clay.
+- **Chart cards** (`ChartCard`): title 16px semibold sentence case on its own line, one steady grey line under it (the goal, e.g. "Dashed line: 75 g", or the tapped value). No uppercase headers inside cards. Progress's sticky switch sits on a frosted `bg-paper/85` strip.
+- **Welcome**: the illustration is today's rings with the four meal tiles around it.
 - **Charts**: calories = `clay`, protein = `c1`, steps = `c2`, active kcal = `c3`. `--c1/--c2/--c3` were validated with the dataviz `validate_palette.js` on the white card (#FFFFFF); re-run it if you change them.
 - **Home**: grey date caption + large date title → day strip → segmented person switch (`role="tab"`) → Nutrition rings card → Movement + Water tiles → meal cards (coloured meal name, compact rows, kcal/protein on the right is the edit button "Edit <food>") → "The day in short" as a section of white insight rows.
 - **Week → Plan**: one day at a time (day picker, `week-day-pill`), four meal cards, then "The week at a glance" (main dish first, staples as "· with rice").
