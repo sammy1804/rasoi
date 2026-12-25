@@ -24,6 +24,7 @@ import { PORTION_LABEL, suggestTargets } from '@/lib/nutrition'
 import { copyText, inviteText } from './Invite'
 import { IS_MOBILE_PAGE } from '@/app/target'
 import { DislikePicker } from './Onboarding'
+import { SyncCard } from '@/components/SyncCard'
 
 const GOAL_LABEL: Record<Goal, string> = { lose: 'Lose weight gradually', maintain: 'Maintain', gain: 'Gain weight gradually' }
 const DIET_LABEL: Record<Diet, string> = { veg: 'Vegetarian', 'egg-whites': 'Veg + egg whites', eggs: 'Veg + eggs', 'non-veg': 'Non-veg' }
@@ -160,6 +161,12 @@ export function ProfileScreen() {
           </button>
         )}
       </Section>
+
+      {household && (
+        <Section id="sync" title="Both phones">
+          <SyncCard household={household} />
+        </Section>
+      )}
 
       <Section title="This device">
         {partner && (

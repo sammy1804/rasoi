@@ -24,6 +24,7 @@ Shared 7-day meal planner + food tracker for two people (Samridhi and Naina). Re
 | `npm run smoke` | Matcher checks, build both targets, full end-to-end suite (~4 min) |
 | `npm run check:understand` | Test the on-phone meal matcher on real sentences |
 | `npm run check:fitness` | Test the movement → calories maths |
+| `npm run check:sync` | Sync schema on real Postgres (PGlite) + two simulated phones |
 | `npm run build:mobile` | Only build `dist-mobile/index.html` |
 | `npm run build` | Public site in `dist/` (GitHub Pages; installable as a home-screen app) |
 | `npm run typecheck` | TypeScript only |
@@ -37,10 +38,21 @@ Shared 7-day meal planner + food tracker for two people (Samridhi and Naina). Re
 
 - `src/data/types.ts` — entities (User, Household, HouseholdMember, MealPlan, Meal, Food, FoodLog, Recipe, WeightLog…).
 - `src/data/store.ts` — in-memory DB persisted to localStorage; who-you-are is per-tab in sessionStorage.
-- `src/data/repository.ts` — every read and mutation the UI uses. Swap this for Supabase (`supabase/schema.sql`) to share across phones.
+- `src/data/repository.ts` — every read and mutation the UI uses.
+- `src/sync/*` — syncing a household between phones through Supabase (see below).
 - `src/data/foods.ts`, `src/data/mealPlanSeed.ts` — nutrition estimates and the 7-day rotation with lighter/hearty portions.
 - `src/lib/nutrition.ts` (portions, targets, ramp), `src/lib/summary.ts` (day view, insights, weekly review).
 - `src/screens/*` — Onboarding, Invite, Home, Week, Log, Progress, Profile.
+
+## Sync between phones (Supabase)
+
+- **How**: every phone keeps the whole DB locally (unchanged). `src/sync/engine.ts` (pure) lists a household's records (`recordsOf`: households, members, their users, plan, meals, logs, water, choices, activity, cook, leave, groceries, spend; never the cook's own app data), diffs them against a per-household **shadow** of hashes the server has (`changes`), and applies incoming rows (`applyRows`; an edit not yet sent keeps the local version, last write wins per record). Only a *missing* record counts as a deletion (tombstone `deleted = true`); a record whose parent hasn't arrived is kept.
+- **Server** (`supabase/schema.sql`, run once in the SQL editor): `households(id uuid, code)`, `members(household_id, user_id = auth.uid())`, `records(household_id, coll, id, data jsonb, deleted, updated_at by server clock)`, RLS = members only, RPCs `create_household(code)` / `join_household(code)`, `records` in the `supabase_realtime` publication. Each phone signs in **anonymously** (Auth → allow anonymous sign-ins); the 6-character code is the key to a household.
+- **Runtime** (`src/sync/index.ts`): `startSync()` in `main.tsx`; pushes ~0.5 s after any change, live updates through Realtime, plus a pull when the app is opened, comes back online, and every minute. Offline edits wait (the shadow still differs). A linked household that disappears from the phone (reset, demo, data brought in) is unlinked, never deleted on the server. Status: `useSyncStatus()`; Profile → "Both phones" (`SyncCard`) turns it on for an existing household and shows synced/offline/error.
+- **Joining**: Onboarding's code step looks a code up on the server when it isn't on the phone (`joinRemote`), pulls the household, then offers "I'm <name>" for existing members as well as joining as a new person. New households are linked at creation. Demo codes (RASOI1/2) get a fresh code before linking; a code already on the server with the same household id is joined (data copied between phones merges), otherwise a new code is made.
+- **Config** (`src/sync/config.ts`): `SUPABASE_URL` + anon key (public by design; RLS protects the data), or `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`. Off on the Claude phone page (it can't reach outside hosts). The supabase-js chunk is only loaded when configured.
+- **Tests**: `npm run check:sync` runs the schema on PGlite (real Postgres in WASM, with a stand-in `auth.uid()`) to check RLS, codes and tombstones, and simulates two phones through the engine. The smoke test runs two emulated phones against `scripts/sync-test-server.cjs` (same operations over HTTP, enabled by `localStorage['rasoi:sync:test-url']`): create, join by code, ticks both ways, offline catch-up.
+- Photos (`src/data/photos.ts`) don't sync; the meal does.
 
 ## Logging by talking, typing or photo
 
@@ -111,7 +123,7 @@ Shared 7-day meal planner + food tracker for two people (Samridhi and Naina). Re
 
 - Don't use `AnimatePresence mode="wait"` for step/page transitions — it got stuck unmounting. Use enter-only keyed `motion.div`.
 - The Home swipe area swallows the click that ends a drag (`onClickCapture`); keep that when editing it.
-- Data lives in each phone's browser only. The cook's link works around this by carrying the menu itself, but ticks, leave and budget don't sync between phones until a sync layer exists. Options: the artifact `db` capability (everyone needs a claude.ai account and access to the link) or Supabase on a normal web host (the phone page can't call outside hosts).
+- Data lives in each phone's browser and syncs through Supabase once `src/sync/config.ts` is filled in (public site only). The cook's link still carries the menu itself, so the cook needs no account.
 - Smoke tests must not assume a weekday: the plan differs by day, so pick "today's first breakfast item" rather than a named dish.
 - `scripts/smoke.cjs` must kill the preview server's whole process group (`detached` + `process.kill(-pid)`), or the port stays busy.
 - `npx tsx --tsconfig tsconfig.json scripts/kitchen-preview.ts [YYYY-MM-DD]` prints the demo cook's WhatsApp message (HI + EN), the cook link size, the Zepto order prompt, shop lists and cost estimate — handy when changing kitchen logic.

@@ -1,186 +1,120 @@
--- Rasoi — Supabase schema (Postgres)
--- Mirrors src/data/types.ts. The prototype runs on localStorage; this is the
--- shape to move to when two phones need to share one household.
+-- Rasoi sync — Supabase (Postgres) schema.
+--
+-- The app keeps its full data on each phone (src/data/store.ts) and syncs a
+-- household's records through one table. Each record is one entry of the local
+-- DB (a food log, a meal, a member…) stored as JSON, last write wins per record.
+--
+-- Who can see what: every phone signs in anonymously (Supabase Auth →
+-- "Allow anonymous sign-ins"). A phone becomes a member of a household by
+-- creating it or by entering its 6-character code; row level security lets
+-- members, and only members, read and write that household's records.
+--
+-- Run this whole file once in the project's SQL editor. It is safe to run again.
 
-create extension if not exists "pgcrypto";
+-- gen_random_uuid() is built into Postgres 13+, no extension needed
 
--- Users map 1:1 to auth.users (magic link or anonymous sign-in keeps onboarding simple)
-create table public.users (
-  id uuid primary key references auth.users (id) on delete cascade,
-  name text not null,
+create table if not exists public.households (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique check (code ~ '^[A-Z0-9]{6}$'),
   created_at timestamptz not null default now()
 );
 
-create table public.households (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  code text not null unique check (code ~ '^[2-9A-HJ-KM-NP-Z]{6}$'),
-  created_by uuid not null references public.users (id),
-  created_at timestamptz not null default now()
-);
-
-create table public.household_members (
-  id uuid primary key default gen_random_uuid(),
+create table if not exists public.members (
   household_id uuid not null references public.households (id) on delete cascade,
-  user_id uuid not null references public.users (id) on delete cascade,
-  role text not null check (role in ('owner', 'member')),
-  hue smallint not null default 0,
-  profile jsonb not null,         -- Profile: goal, targets, diet, dislikes, portion style, breakfast ramp…
-  sharing jsonb not null default '{"fullLog":true,"calories":true,"protein":true,"mealCompletion":true}',
-  tips jsonb not null default '{}',
+  user_id uuid not null default auth.uid(),
   joined_at timestamptz not null default now(),
-  unique (household_id, user_id),
-  unique (user_id)                -- one household per person
+  primary key (household_id, user_id)
 );
 
-create table public.meal_plans (
-  id uuid primary key default gen_random_uuid(),
-  household_id uuid not null unique references public.households (id) on delete cascade,
-  name text not null default 'Our week',
-  created_at timestamptz not null default now()
-);
-
-create table public.meals (
-  id uuid primary key default gen_random_uuid(),
-  meal_plan_id uuid not null references public.meal_plans (id) on delete cascade,
-  day smallint not null check (day between 0 and 6),          -- 0 = Monday
-  slot text not null check (slot in ('breakfast', 'lunch', 'snack', 'dinner')),
-  items jsonb not null default '[]', -- MealItem[]: foodId, lighter/hearty portions, alts, optional, onlyFor
-  unique (meal_plan_id, day, slot)
-);
-
--- Built-in foods ship with the app; this table holds custom + recipe foods.
-create table public.foods (
-  id uuid primary key default gen_random_uuid(),
+create table if not exists public.records (
   household_id uuid not null references public.households (id) on delete cascade,
-  created_by uuid references public.users (id),
-  name text not null,
-  category text not null,
-  per100 jsonb not null,           -- {kcal, protein, carbs, fat, fibre} per 100 g / 100 ml (estimate)
-  units jsonb not null,            -- [{name, grams, label?}]
-  default_unit text not null,
-  default_amount numeric not null default 1,
-  fv_per100 numeric,
-  produce text[],
-  tags text[],
-  recipe_id uuid,
-  archived boolean not null default false,
-  created_at timestamptz not null default now()
+  coll text not null,
+  id text not null,
+  data jsonb,
+  deleted boolean not null default false,
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid(),
+  primary key (household_id, coll, id)
 );
 
-create table public.recipes (
-  id uuid primary key default gen_random_uuid(),
-  household_id uuid not null references public.households (id) on delete cascade,
-  created_by uuid references public.users (id),
-  name text not null,
-  servings smallint not null check (servings > 0),
-  ingredients jsonb not null,      -- [{foodId, amount, unit}]
-  food_id uuid not null references public.foods (id) on delete cascade,
-  created_at timestamptz not null default now()
-);
+create index if not exists records_since on public.records (household_id, updated_at);
 
-create table public.food_logs (
-  id uuid primary key default gen_random_uuid(),
-  household_id uuid not null references public.households (id) on delete cascade,
-  user_id uuid not null references public.users (id) on delete cascade,
-  date date not null,
-  slot text not null check (slot in ('breakfast', 'lunch', 'snack', 'dinner')),
-  meal_item_id text,               -- set when ticking a planned item
-  food_id text not null,           -- built-in id (e.g. 'rice') or foods.id
-  status text not null check (status in ('eaten', 'partial', 'skipped')),
-  amount numeric not null,
-  unit text not null,
-  fraction numeric not null default 1 check (fraction between 0 and 1),
-  nutrients jsonb not null,        -- snapshot at log time (estimate)
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-create index food_logs_user_date on public.food_logs (user_id, date);
-create unique index food_logs_one_per_item on public.food_logs (user_id, date, meal_item_id) where meal_item_id is not null;
+-- the server's clock decides the order of changes
+create or replace function public.touch_record() returns trigger
+language plpgsql as $$
+begin
+  new.updated_at := clock_timestamp();
+  new.updated_by := auth.uid();
+  return new;
+end $$;
 
-create table public.weight_logs (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.users (id) on delete cascade,
-  date date not null,
-  kg numeric(5, 1) not null check (kg between 20 and 300),
-  unique (user_id, date)
-);
+drop trigger if exists records_touch on public.records;
+create trigger records_touch before insert or update on public.records
+for each row execute function public.touch_record();
 
-create table public.water_logs (
-  user_id uuid not null references public.users (id) on delete cascade,
-  date date not null,
-  glasses smallint not null default 0,
-  primary key (user_id, date)
-);
-
-create table public.item_choices (
-  user_id uuid not null references public.users (id) on delete cascade,
-  date date not null,
-  meal_item_id text not null,
-  alt_index smallint not null default -1,
-  primary key (user_id, date, meal_item_id)
-);
-
--- ——— Row level security ———
--- Members can read/write everything in their household; personal logs are
--- writable only by their owner. What the *other* person sees of your logs is
--- filtered by `household_members.sharing` (enforce in a view or RPC).
-
-alter table public.users enable row level security;
-alter table public.households enable row level security;
-alter table public.household_members enable row level security;
-alter table public.meal_plans enable row level security;
-alter table public.meals enable row level security;
-alter table public.foods enable row level security;
-alter table public.recipes enable row level security;
-alter table public.food_logs enable row level security;
-alter table public.weight_logs enable row level security;
-alter table public.water_logs enable row level security;
-alter table public.item_choices enable row level security;
-
-create or replace function public.my_household() returns uuid
+-- membership check used by the policies (security definer: no recursion through members' own policy)
+create or replace function public.is_member(hh uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select household_id from household_members where user_id = auth.uid()
+  select exists (select 1 from public.members m where m.household_id = hh and m.user_id = auth.uid())
 $$;
 
-create policy "read housemates" on public.users for select using (
-  id = auth.uid() or id in (select user_id from household_members where household_id = my_household())
-);
-create policy "edit self" on public.users for all using (id = auth.uid()) with check (id = auth.uid());
+alter table public.households enable row level security;
+alter table public.members enable row level security;
+alter table public.records enable row level security;
 
-create policy "members read household" on public.households for select using (id = my_household());
-create policy "members rename household" on public.households for update using (id = my_household());
-create policy "create household" on public.households for insert with check (created_by = auth.uid());
+drop policy if exists "members see their household" on public.households;
+create policy "members see their household" on public.households for select to authenticated using (public.is_member(id));
 
-create policy "members read members" on public.household_members for select using (household_id = my_household());
-create policy "edit own membership" on public.household_members for update using (user_id = auth.uid());
+drop policy if exists "members see each other" on public.members;
+create policy "members see each other" on public.members for select to authenticated using (public.is_member(household_id));
 
-create policy "plan read/write" on public.meal_plans for all using (household_id = my_household()) with check (household_id = my_household());
-create policy "meals read/write" on public.meals for all
-  using (meal_plan_id in (select id from meal_plans where household_id = my_household()))
-  with check (meal_plan_id in (select id from meal_plans where household_id = my_household()));
-create policy "foods read/write" on public.foods for all using (household_id = my_household()) with check (household_id = my_household());
-create policy "recipes read/write" on public.recipes for all using (household_id = my_household()) with check (household_id = my_household());
+drop policy if exists "members read records" on public.records;
+create policy "members read records" on public.records for select to authenticated using (public.is_member(household_id));
+drop policy if exists "members add records" on public.records;
+create policy "members add records" on public.records for insert to authenticated with check (public.is_member(household_id));
+drop policy if exists "members change records" on public.records;
+create policy "members change records" on public.records for update to authenticated using (public.is_member(household_id)) with check (public.is_member(household_id));
+-- no delete policy: deletions are kept as tombstones (deleted = true) so every phone hears about them
 
-create policy "logs read household" on public.food_logs for select using (household_id = my_household());
-create policy "logs write own" on public.food_logs for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "weight own only" on public.weight_logs for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "water own" on public.water_logs for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "choices own" on public.item_choices for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-
--- Joining by code: the joiner isn't a member yet, so do it in a function.
-create or replace function public.join_household(join_code text, member_profile jsonb)
-returns uuid language plpgsql security definer set search_path = public as $$
-declare hh uuid; n int;
+-- Put a household on the server with its code; the caller becomes its first member.
+create or replace function public.create_household(p_code text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare hh uuid;
 begin
-  select id into hh from households where code = upper(join_code);
-  if hh is null then raise exception 'not-found'; end if;
-  select count(*) into n from household_members where household_id = hh;
-  if n >= 2 then raise exception 'full'; end if;
-  insert into household_members (household_id, user_id, role, hue, profile)
-  values (hh, auth.uid(), 'member', n, member_profile);
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  insert into public.households (code) values (upper(p_code))
+  on conflict (code) do nothing
+  returning id into hh;
+  if hh is null then raise exception 'code taken' using errcode = 'P0001'; end if;
+  insert into public.members (household_id, user_id) values (hh, auth.uid());
   return hh;
 end $$;
 
--- Realtime: both phones subscribe to changes filtered by household_id.
-alter publication supabase_realtime add table public.food_logs, public.meals, public.household_members;
+-- Join a household with its code (safe to call again). Returns null if there is no such code.
+create or replace function public.join_household(p_code text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare hh uuid;
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  select id into hh from public.households where code = upper(trim(p_code));
+  if hh is null then return null; end if;
+  insert into public.members (household_id, user_id) values (hh, auth.uid()) on conflict do nothing;
+  return hh;
+end $$;
+
+revoke all on function public.create_household(text) from public, anon;
+revoke all on function public.join_household(text) from public, anon;
+grant execute on function public.create_household(text) to authenticated;
+grant execute on function public.join_household(text) to authenticated;
+
+grant select on public.households, public.members to authenticated;
+grant select, insert, update on public.records to authenticated;
+
+-- live updates to the other phone
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'records') then
+    alter publication supabase_realtime add table public.records;
+  end if;
+end $$;

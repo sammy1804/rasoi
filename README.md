@@ -83,14 +83,16 @@ src/data/repository.ts  every read/mutation the UI uses (createHousehold, joinHo
 src/data/foods.ts       ~80 built-in foods, per-100 g estimates for home cooking
 src/data/mealPlanSeed.ts the household's 7-day rotation with lighter/hearty portions
 src/data/demo.ts        deterministic demo household
-supabase/schema.sql     the equivalent Postgres schema with RLS, join-by-code RPC and realtime
+src/sync/               syncs a household between phones through Supabase
+supabase/schema.sql     the sync server: households, members, records with RLS, join-by-code RPCs, realtime
 ```
 
-**Sharing across two phones.** The prototype keeps data in the browser, so invite links work between tabs of the same browser. To share between two devices:
+**Sharing across two phones.** Each phone keeps its data and syncs the household through a free Supabase project:
 
-1. Apply `supabase/schema.sql`.
-2. Re-implement the functions in `repository.ts` with supabase-js. The UI only calls these functions.
-3. Swap the `storage` listener in `store.ts` for a realtime channel filtered by `household_id`.
+1. Create a project at supabase.com. In Authentication → Sign In / Providers, turn on **Allow anonymous sign-ins**.
+2. Open the SQL editor, paste `supabase/schema.sql` and run it.
+3. Put the project URL and anon key in `src/sync/config.ts` (or `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`) and redeploy.
+4. Phone 1: Profile → Both phones → Turn on sync. Phone 2: I have an invite → the household's code.
 
 ## A note on numbers
 

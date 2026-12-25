@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, ChefHat, ClipboardPaste, Home as HomeIcon, Link2, Sparkles, Users } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DataSheet } from '@/components/AppSheets'
 import { Avatar } from '@/components/Avatar'
@@ -11,6 +11,7 @@ import { Segmented } from '@/components/ui/segmented'
 import { Stepper } from '@/components/ui/stepper'
 import { Switch } from '@/components/ui/switch'
 import { NAINA_PROFILE, SAMRIDHI_PROFILE, buildDemo } from '@/data/demo'
+import { getSyncStatus, isLinked, joinRemote, linkHousehold } from '@/sync'
 import { DEFAULT_MEAL_TIMES, checkJoin, createCookAccount, createHousehold, joinHousehold, membersOf, switchUser, type CookInput } from '@/data/repository'
 import { CookForm, MealTimesEditor, emptyCook } from './Kitchen'
 import { hueOf } from '@/app/meta'
@@ -165,7 +166,9 @@ export function Onboarding({ initialCode }: { initialCode?: string }) {
 
   const finishCreate = () => {
     setBusy(true)
-    createHousehold({ name: draft.name, profile: toProfile() }, householdName, { mealTimes, cook: hasCook && cookDraft.name.trim() ? cookDraft : undefined })
+    const made = createHousehold({ name: draft.name, profile: toProfile() }, householdName, { mealTimes, cook: hasCook && cookDraft.name.trim() ? cookDraft : undefined })
+    // share it through the sync server from the start, so the second phone can join with the code
+    if (getSyncStatus().available) void linkHousehold(made.householdId)
     navigate('/invite?new=1', { replace: true })
   }
 
@@ -181,6 +184,30 @@ export function Onboarding({ initialCode }: { initialCode?: string }) {
   }
 
   const join = code ? checkJoin(code) : null
+  // A code that isn't on this phone: ask the sync server, which brings the household's data here.
+  const [lookup, setLookup] = useState<'idle' | 'looking' | 'not-found' | 'offline'>('idle')
+  const localHousehold = join?.household
+  useEffect(() => {
+    const c = code.trim().toUpperCase()
+    if (step !== 'code' || c.length !== 6 || !getSyncStatus().available) return setLookup('idle')
+    if (localHousehold) {
+      // already on this phone (e.g. copied across): make sure it syncs
+      if (!isLinked(localHousehold.id)) void linkHousehold(localHousehold.id)
+      return setLookup('idle')
+    }
+    let live = true
+    setLookup('looking')
+    joinRemote(c).then((r) => {
+      if (live) setLookup(r.error === 'not-found' ? 'not-found' : r.error ? 'offline' : 'idle')
+    })
+    return () => {
+      live = false
+    }
+  }, [code, step, localHousehold])
+  const chooseMe = (userId: string) => {
+    switchUser(userId)
+    navigate('/', { replace: true })
+  }
   const joinOwner = join?.members[0]
   const cookValid = cookDraft.name.trim().length > 0 && cookDraft.visits.length > 0 && cookDraft.visits.every((v) => v.slots.length > 0)
   // The cook's own sign-up: just her name and language. She adds houses inside her app.
@@ -309,13 +336,36 @@ export function Onboarding({ initialCode }: { initialCode?: string }) {
                 <AnimatePresence mode="wait">
                   {code.length >= 4 && join && (
                     <motion.div key={join.error ?? 'ok'} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4">
-                      {join.error === 'not-found' && code.length >= 6 && (
+                      {join.error === 'not-found' && code.length >= 6 && lookup === 'looking' && (
+                        <p className="rounded-2xl bg-sand px-4 py-3 text-sm text-ink-soft" data-testid="join-looking">Looking for your household…</p>
+                      )}
+                      {join.error === 'not-found' && code.length >= 6 && lookup === 'offline' && (
+                        <p className="rounded-2xl bg-sand px-4 py-3 text-sm text-ink-soft">Couldn’t reach the sync server. Check the internet and try again.</p>
+                      )}
+                      {join.error === 'not-found' && code.length >= 6 && (lookup === 'not-found' || lookup === 'idle') && (
                         <p className="rounded-2xl bg-sand px-4 py-3 text-sm text-ink-soft">
                           We couldn’t find that code. Check it with the person who invited you — codes are 6 characters.
                         </p>
                       )}
+                      {join.household && join.members.length > 0 && (
+                        <div className="mb-3" data-testid="join-pick">
+                          <p className="mb-2 text-[13px] font-semibold text-ink-mute">Already in {join.household.name}? Tap your name</p>
+                          <div className="grid grid-cols-2 gap-2">
+                            {join.members.map((m) => (
+                              <button
+                                key={m.id}
+                                onClick={() => chooseMe(m.userId)}
+                                className="flex items-center gap-2.5 rounded-2xl bg-card px-3 py-2.5 text-left shadow-soft transition active:scale-[0.98] focus-ring"
+                              >
+                                <Avatar name={nameOf(m.userId)} hue={m.hue} size={34} />
+                                <span className="truncate text-[15px] font-semibold">I’m {nameOf(m.userId)}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       {join.error === 'full' && (
-                        <p className="rounded-2xl bg-sand px-4 py-3 text-sm text-ink-soft">That household already has two people in it.</p>
+                        <p className="rounded-2xl bg-sand px-4 py-3 text-sm text-ink-soft">That household already has two people, so pick who you are above.</p>
                       )}
                       {!join.error && join.household && (
                         <div className="flex items-center gap-3 rounded-2xl border border-line bg-card p-4 shadow-soft">

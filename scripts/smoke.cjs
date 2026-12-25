@@ -9,6 +9,7 @@
 const { spawn } = require('node:child_process')
 const path = require('node:path')
 const { chromium, devices } = require('playwright')
+const { startSyncServer } = require('./sync-test-server.cjs')
 
 const URL = 'http://localhost:4175/'
 const root = path.resolve(__dirname, '..')
@@ -62,7 +63,8 @@ function expect(cond, msg) {
   const errors = []
   const watch = (page) => {
     page.on('pageerror', (e) => errors.push(e.message))
-    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+    // the two-phone sync check goes offline on purpose; the browser logs the requests it couldn't send
+    page.on('console', (m) => m.type() === 'error' && !m.text().includes('ERR_INTERNET_DISCONNECTED') && errors.push(m.text()))
   }
   try {
     const ctx = await browser.newContext({ ...devices['iPhone 13'] })
@@ -481,6 +483,90 @@ function expect(cond, msg) {
         await a.close()
         await b.close()
       } finally {
+        stop(web)
+      }
+    })
+
+    // Two phones (separate storage) sharing one household through the sync server.
+    await step('Two phones stay in sync: join by code, ticks and logs both ways, offline catch-up', async () => {
+      const web = await startServer('dist', 4179)
+      const sync = await startSyncServer(4199)
+      const phone = async () => {
+        const c = await browser.newContext({ ...devices['iPhone 13'] })
+        await c.addInitScript(() => localStorage.setItem('rasoi:sync:test-url', 'http://localhost:4199'))
+        const p = await c.newPage()
+        watch(p)
+        await p.goto('http://localhost:4179/')
+        return { c, p }
+      }
+      const stored = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('rasoi:db:v1')))
+      const until = async (p, test, what) => {
+        for (let i = 0; i < 40; i++) {
+          if (test(await stored(p))) return
+          await p.waitForTimeout(250)
+        }
+        throw new Error(what)
+      }
+      try {
+        // phone 1: Samridhi creates the household; it goes to the server straight away
+        const A = await phone()
+        await A.p.getByRole('button', { name: 'Create a shared plan' }).click()
+        await A.p.getByRole('button', { name: /Continue/ }).click()
+        await A.p.getByRole('button', { name: 'Fill in as Samridhi' }).click()
+        await A.p.getByRole('button', { name: /Continue/ }).click()
+        await A.p.getByRole('button', { name: /Continue/ }).click()
+        await A.p.getByRole('button', { name: /Looks good/ }).click()
+        await A.p.getByRole('button', { name: /^Continue/ }).click()
+        await A.p.getByRole('button', { name: /We cook ourselves/ }).click()
+        await A.p.getByRole('button', { name: /Create household/ }).click()
+        const code = (await A.p.getByTestId('join-code').innerText()).trim()
+        await A.p.getByRole('button', { name: /See today/ }).click()
+        for (let i = 0; i < 20 && sync.stats().rows < 30; i++) await A.p.waitForTimeout(250)
+        expect(sync.stats().households === 1 && sync.stats().rows >= 30, `household not on the server (${JSON.stringify(sync.stats())})`)
+        await A.p.getByRole('button', { name: 'Got it' }).click()
+        await A.p.getByRole('button', { name: 'Got it' }).click()
+        await A.p.getByTestId('slot-breakfast').getByRole('button', { name: /mark as eaten/ }).first().click()
+
+        // phone 2: a different phone; the code is not on it, so it comes from the server
+        const B = await phone()
+        await B.p.getByRole('button', { name: /I have an invite/ }).click()
+        await B.p.getByRole('button', { name: /Continue/ }).click()
+        await B.p.getByRole('textbox').fill(code)
+        await B.p.getByTestId('join-pick').waitFor({ timeout: 8000 })
+        expect((await B.p.getByRole('button', { name: 'I’m Samridhi' }).count()) === 1, 'Samridhi not offered on the second phone')
+        await until(B.p, (d) => Object.values(d.foodLogs).length === 1, "Samridhi's tick did not reach the second phone")
+        await B.p.getByRole('button', { name: /^Join / }).click()
+        await B.p.getByRole('button', { name: 'Fill in as Naina' }).click()
+        await B.p.getByRole('button', { name: /Continue/ }).click()
+        await B.p.getByRole('button', { name: /Continue/ }).click()
+        await B.p.getByRole('button', { name: /Join and see/ }).click()
+        await until(A.p, (d) => Object.values(d.users).some((u) => u.name === 'Naina'), 'Naina did not appear on the first phone')
+
+        // Naina ticks on her phone; it shows on Samridhi's
+        await B.p.getByRole('button', { name: 'Got it' }).click()
+        await B.p.getByRole('button', { name: 'Got it' }).click()
+        await B.p.getByTestId('slot-lunch').getByRole('button', { name: /mark as eaten/ }).first().click()
+        await until(A.p, (d) => Object.values(d.foodLogs).some((l) => l.slot === 'lunch'), "Naina's tick did not reach the first phone")
+        await A.p.reload()
+        expect((await A.p.getByRole('tab').allInnerTexts()).join(' ').includes('Naina'), 'Naina not in the person switch on phone 1')
+
+        // offline on phone 2: the change waits, then goes out
+        await B.c.setOffline(true)
+        await B.p.getByTestId('slot-dinner').getByRole('button', { name: /mark as eaten/ }).first().click()
+        await B.p.waitForTimeout(1200)
+        expect(!Object.values((await stored(A.p)).foodLogs).some((l) => l.slot === 'dinner'), 'offline change arrived early?')
+        await B.c.setOffline(false)
+        await B.p.evaluate(() => window.dispatchEvent(new Event('online')))
+        await until(A.p, (d) => Object.values(d.foodLogs).some((l) => l.slot === 'dinner'), 'offline change never arrived')
+
+        // the status shows in Profile
+        await A.p.getByRole('link', { name: 'Profile' }).click()
+        const card = A.p.getByTestId('sync-card')
+        expect((await card.innerText()).includes('Syncing both phones'), 'sync card not showing as on')
+        await A.c.close()
+        await B.c.close()
+      } finally {
+        sync.close()
         stop(web)
       }
     })

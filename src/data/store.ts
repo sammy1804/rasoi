@@ -7,9 +7,9 @@ import type { DB } from './types'
  * event keeps them in sync), while *who you are* is kept per-tab in
  * sessionStorage — so you can be Samridhi in one tab and Naina in another.
  *
- * To move to Supabase: hydrate `db` from the tables on load, route the
- * mutations in `repository.ts` through supabase-js, and replace the `storage`
- * listener with a realtime channel subscription on `household_id`.
+ * Sharing between phones sits on top of this: src/sync/ watches the store,
+ * sends a household's changed records to Supabase and commits the other
+ * phone's changes back in.
  */
 
 const DB_KEY = 'rasoi:db:v1'
