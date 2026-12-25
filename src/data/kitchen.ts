@@ -122,6 +122,8 @@ export const ITEM_HI: Record<string, string> = {
   Beetroot: 'चुकंदर', 'Baingan (bharta)': 'बैंगन', Bhindi: 'भिंडी', 'French beans': 'बीन्स', 'Patta gobi': 'पत्ता गोभी', Gobi: 'गोभी',
   Watermelon: 'तरबूज़', Oats: 'ओट्स', 'Moong sprouts': 'अंकुरित मूंग', Broccoli: 'ब्रोकली', Onion: 'प्याज़', Lauki: 'लौकी',
   Tomato: 'टमाटर', Cucumber: 'खीरा', Poha: 'पोहा', Suji: 'सूजी', Curd: 'दही', Milk: 'दूध', Capsicum: 'शिमला मिर्च',
+  Potato: 'आलू', Carrot: 'गाजर', 'Green peas': 'मटर', Spinach: 'पालक', Lemon: 'नींबू', Cashews: 'काजू', Almonds: 'बादाम', Ghee: 'घी',
+  'Idli batter': 'इडली का घोल', 'Dosa batter': 'डोसा का घोल', 'High-protein dahi': 'हाई-प्रोटीन दही', Bananas: 'केले', Apples: 'सेब',
 }
 
 /** Served as-is: listed under "also on the table" instead of the cooking list. */

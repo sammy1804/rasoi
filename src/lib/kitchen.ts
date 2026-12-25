@@ -6,6 +6,8 @@ import type { Cook, CookLanguage, DB, Food, Household, ISODate, MealSlot, ShopKi
 import { MEAL_SLOTS } from '@/data/types'
 import { WEEKDAY_NAMES, addDays, fromISO, todayISO, weekDates, weekdayOf } from './dates'
 import { gramsFor, personalItems } from './nutrition'
+import type { SpeechPart } from './speech'
+import { RECIPES } from '@/data/recipes'
 import { fmtAmount, plural } from './utils'
 
 type ID = string
@@ -22,7 +24,7 @@ export interface CookDish {
   emoji: string
   total: number
   unit: string
-  /** amount per person, in the order of `CookDay.people` (0 = not having it) */
+  /** amount per person, in the order of `CookDay.people` (0 = not having it). Kept for the family's own views; never shown to the cook. */
   per: number[]
   optional: boolean
   /** main raw ingredient for everyone, e.g. ['Paneer', 200, 'g'] */
@@ -368,11 +370,6 @@ export function usesLine(d: CookDish, lang: CookLanguage): string {
   return `≈ ${qty} ${u} ${raw ? 'raw ' : ''}${item.toLowerCase()}`
 }
 
-export function perLine(d: CookDish, people: string[], lang: CookLanguage): string {
-  const parts = d.per.map((a, i) => (a > 0 ? `${people[i]} ${qtyText(a, d.unit, lang)}` : '')).filter(Boolean)
-  return parts.length > 1 ? parts.join(' · ') : ''
-}
-
 export const SLOT_HI: Record<MealSlot, string> = { breakfast: 'नाश्ता', lunch: 'दोपहर का खाना', snack: 'शाम का नाश्ता', dinner: 'रात का खाना' }
 export const SLOT_EN: Record<MealSlot, string> = { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack', dinner: 'Dinner' }
 const VISIT_HI: Record<string, string> = { morning: 'सुबह', afternoon: 'दोपहर', evening: 'शाम', night: 'रात' }
@@ -394,29 +391,113 @@ export function fmtTime(t?: string) {
   return `${hh}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`
 }
 
-/** What gets read aloud for one dish, e.g. "रोटी, 5 रोटी। Samridhi 2, Naina 3।" */
-export function dishSpeech(d: CookDish, people: string[], lang: CookLanguage): string {
-  const hi = lang === 'hi'
-  const parts = [`${dishName(d, lang)}, ${qtyText(d.total, d.unit, lang)}`]
-  const per = perLine(d, people, lang)
-  if (per) parts.push(per.replace(/ · /g, ', '))
-  if (d.uses) parts.push(usesLine(d, lang).replace('≈', hi ? 'लगभग' : 'about'))
-  const note = hi ? d.noteHi : d.note
-  if (note) parts.push(note)
-  if (d.optional) parts.push(hi ? 'अगर चाहिए तो' : 'only if wanted')
-  return parts.join(hi ? '। ' : '. ')
+/* ———— Spoken words: what the phone's voice reads to the cook ———— */
+
+/** Amounts as people say them: "डेढ़ कटोरी", "ढाई रोटी", "one and a half cups". */
+export function sayQty(amount: number, unit: string, lang: CookLanguage): string {
+  const gramLike = unit === 'g' || unit === 'ml'
+  if (gramLike) {
+    const n = Math.round(amount / 10) * 10 || Math.round(amount)
+    return lang === 'hi' ? `${n} ${unit === 'ml' ? 'मिलीलीटर' : 'ग्राम'}` : `${n} ${unit === 'ml' ? 'millilitres' : 'grams'}`
+  }
+  const a = roundTo(amount, 0.25)
+  const whole = Math.floor(a + 1e-9)
+  const frac = Math.round((a - whole) * 4) / 4
+  if (lang === 'hi') {
+    const u = UNIT_HI[unit] ?? unit
+    let n: string
+    if (frac === 0) n = `${whole}`
+    else if (frac === 0.5) n = whole === 0 ? 'आधा' : whole === 1 ? 'डेढ़' : whole === 2 ? 'ढाई' : `साढ़े ${whole}`
+    else if (frac === 0.25) n = whole === 0 ? 'एक चौथाई' : `सवा ${whole}`
+    else n = whole === 0 ? 'पौना' : `पौने ${whole + 1}`
+    return u ? `${n} ${u}` : n
+  }
+  const word = unit === 'medium' ? 'medium' : plural(unit, Math.max(a, 2))
+  const singular = unit === 'medium' ? 'medium' : plural(unit, 1)
+  if (frac === 0) return `${whole} ${whole === 1 ? singular : word}`
+  if (whole === 0) return frac === 0.5 ? `half a ${singular}` : frac === 0.25 ? `a quarter ${singular}` : `three quarters of a ${singular}`
+  return `${whole} and ${frac === 0.5 ? 'a half' : frac === 0.25 ? 'a quarter' : 'three quarters'} ${word}`
 }
 
-export function visitSpeech(v: CookVisitPlan, day: CookDay, lang: CookLanguage): string {
+/** '07:45' → 'सुबह पौने आठ बजे' / '7:45 am' */
+export function sayTime(t: string | undefined, lang: CookLanguage): string {
+  if (!t) return ''
+  if (lang !== 'hi') return fmtTime(t)
+  const [h, m] = t.split(':').map(Number)
+  const period = h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 19 ? 'शाम' : 'रात'
+  const h12 = h % 12 === 0 ? 12 : h % 12
+  const next = (h12 % 12) + 1
+  const at = m === 0 ? `${h12} बजे` : m === 30 ? (h12 === 1 ? 'डेढ़ बजे' : h12 === 2 ? 'ढाई बजे' : `साढ़े ${h12} बजे`) : m === 15 ? `सवा ${h12} बजे` : m === 45 ? `पौने ${next} बजे` : `${h12} बजकर ${m} मिनट`
+  return `${period} ${at}`
+}
+
+/** One dish, read aloud: what to make, how much, what it takes. No names: the cook makes it for everyone together. */
+export function dishSpeech(d: CookDish, lang: CookLanguage, key?: string): SpeechPart[] {
   const hi = lang === 'hi'
-  const out: string[] = [hi ? `${visitLabel(v, lang)} का खाना` : `${v.label} cooking`]
+  const out: SpeechPart[] = [{ key, text: hi ? `${dishName(d, lang)}। ${sayQty(d.total, d.unit, lang)} बनाइए।` : `${dishName(d, lang)}. Make ${sayQty(d.total, d.unit, lang)}.` }]
+  if (d.uses) {
+    const [item, qty, unit] = d.uses
+    out.push({ key, text: hi ? `इसमें लगभग ${qty} ${unit === 'ml' ? 'मिलीलीटर' : 'ग्राम'} ${ITEM_HI[item] ?? item} लगेगा।` : `You'll need about ${qty} ${unit === 'ml' ? 'millilitres' : 'grams'} of ${item.toLowerCase()}.` })
+  }
+  const note = hi ? d.noteHi : d.note
+  if (note) out.push({ key, text: note.endsWith('।') || note.endsWith('.') ? note : note + (hi ? '।' : '.') })
+  if (d.optional) out.push({ key, text: hi ? 'यह सिर्फ़ तब, जब कोई माँगे।' : 'Only if someone asks for it.' })
+  return out
+}
+
+/** A whole visit, read aloud in order, with a greeting. Each part carries the dish key so the screen can follow along. */
+export function visitSpeech(v: CookVisitPlan, day: CookDay, lang: CookLanguage, vi = 0): SpeechPart[] {
+  const hi = lang === 'hi'
+  const out: SpeechPart[] = [{ text: hi ? `नमस्ते ${day.cook} जी। ${sayTime(v.time, lang)} का खाना।` : `Hello ${day.cook}. ${v.label} cooking, ${sayTime(v.time, lang)}.` }]
   for (const s of v.slots) {
     if (!s.dishes.length && !s.ready.length) continue
-    out.push(hi ? SLOT_HI[s.slot] : SLOT_EN[s.slot])
-    for (const d of s.dishes) out.push(dishSpeech(d, day.people, lang))
-    if (s.ready.length) out.push(`${hi ? 'साथ में दें' : 'Also serve'}: ${s.ready.map((r) => dishName(r, lang)).join(', ')}`)
+    out.push({ text: hi ? `${SLOT_HI[s.slot]} के लिए।` : `For ${SLOT_EN[s.slot].toLowerCase()}.` })
+    for (const d of s.dishes) out.push(...dishSpeech(d, lang, dishKey(vi, s.slot, d.id)))
+    if (s.ready.length) out.push({ text: `${hi ? 'साथ में दें' : 'Also serve'}: ${s.ready.map((r) => dishName(r, lang)).join(', ')}।`.replace('।', hi ? '।' : '.') })
   }
-  return out.join(hi ? '। ' : '. ')
+  if (vi === day.visits.length - 1 && day.soak.length) out.push({ text: soakText(day, lang) + (hi ? '।' : '.') })
+  out.push({ text: hi ? 'धन्यवाद।' : 'Thank you.' })
+  return out
+}
+
+export const dishKey = (vi: number, slot: MealSlot, id: string) => `${vi}-${slot}-${id}`
+
+/** The recipe steps for a dish, read one by one. */
+export function recipeSpeech(d: CookDish, lang: CookLanguage): SpeechPart[] {
+  const r = RECIPES[d.id]
+  if (!r) return []
+  const hi = lang === 'hi'
+  const steps = hi ? r.hi : r.en
+  const ing = dishIngredients(d)
+  return [
+    { text: hi ? `${dishName(d, lang)} बनाने का तरीका। ${sayQty(d.total, d.unit, lang)} के लिए।` : `How to make ${dishName(d, lang)}, ${sayQty(d.total, d.unit, lang)}.` },
+    ...(ing.length ? [{ text: (hi ? 'सामान: ' : 'You need: ') + ing.map((i) => ingredientText(i, lang, true)).join(', ') + (hi ? '।' : '.') }] : []),
+    ...steps.map((t, i) => ({ key: `step-${i}`, text: `${hi ? 'स्टेप' : 'Step'} ${i + 1}। ${t}` })),
+  ]
+}
+
+export const recipeFor = (id: string) => RECIPES[id]
+
+/** Everything a dish takes for the whole household, scaled to today's amount. */
+export function dishIngredients(d: CookDish): [item: string, qty: number, unit: string][] {
+  const food = BUILTIN_FOOD_MAP[d.id]
+  if (!food?.ingredients?.length) return []
+  const scale = gramsFor(food, d.total, d.unit) / gramsFor(food, 1, food.defaultUnit)
+  return food.ingredients
+    .filter((i) => i.item.toLowerCase() !== food.name.toLowerCase())
+    .map((i) => {
+      const q = i.qty * scale
+      const qty = i.unit === 'pc' ? roundUp(q, 0.5) : q >= 50 ? roundTo(q, 10) : Math.max(5, roundTo(q, 5))
+      return [i.item, qty, i.unit ?? 'g'] as [string, number, string]
+    })
+}
+
+export function ingredientText([item, qty, unit]: [string, number, string], lang: CookLanguage, spoken = false): string {
+  const hi = lang === 'hi'
+  const name = hi ? ITEM_HI[item] ?? item : item.replace(/\s*\(.*\)/, '').toLowerCase()
+  if (unit === 'pc') return hi ? `${name} ${spoken ? sayQty(qty, '', 'hi') : fmtAmount(qty)}` : `${spoken ? sayQty(qty, '', 'en').trim() : fmtAmount(qty)} ${name}`
+  const u = unit === 'ml' ? (hi ? 'मिलीलीटर' : spoken ? 'millilitres' : 'ml') : hi ? 'ग्राम' : spoken ? 'grams' : 'g'
+  return hi ? `${name} ${qty} ${u}` : `${qty} ${u} ${name}`
 }
 
 export function soakText(day: CookDay, lang: CookLanguage): string {
@@ -453,9 +534,8 @@ export function cookMessage(day: CookDay, lang: CookLanguage = day.lang, withLin
       lines.push(`_${hi ? SLOT_HI[s.slot] : SLOT_EN[s.slot]}${s.time ? ` (${fmtTime(s.time)})` : ''}_`)
       if (!s.dishes.length) lines.push(hi ? '• कुछ पकाना नहीं है' : '• Nothing to cook')
       for (const d of s.dishes) {
-        const per = perLine(d, day.people, lang)
         const opt = d.optional ? (hi ? ' — अगर चाहिए' : ' — optional') : ''
-        lines.push(`• ${d.emoji} ${dishName(d, lang)} — ${qtyText(d.total, d.unit, lang)}${per ? ` (${per.replace(/ · /g, ', ')})` : ''}${opt}`)
+        lines.push(`• ${d.emoji} ${dishName(d, lang)} — ${qtyText(d.total, d.unit, lang)}${opt}`)
         const note = [usesLine(d, lang), hi ? d.noteHi : d.note].filter(Boolean).join(' · ')
         if (note) lines.push(`   ${note}`)
       }
@@ -463,7 +543,7 @@ export function cookMessage(day: CookDay, lang: CookLanguage = day.lang, withLin
     }
   }
   if (day.soak.length) lines.push('', `*${soakText(day, lang)}*`)
-  if (withLink) lines.push('', hi ? `👉 देखने, सुनने और वीडियो के लिए दबाएँ:\n${cookLink({ ...day, lang })}` : `👉 Tap to see it with pictures, sound and videos:\n${cookLink({ ...day, lang })}`)
+  if (withLink) lines.push('', hi ? `👉 देखने, सुनने, विधि और वीडियो के लिए दबाएँ:\n${cookLink({ ...day, lang })}` : `👉 Tap to see it with pictures, sound and videos:\n${cookLink({ ...day, lang })}`)
   lines.push('', hi ? 'धन्यवाद! 🙏' : 'Thank you! 🙏')
   return lines.join('\n')
 }

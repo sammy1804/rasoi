@@ -364,6 +364,15 @@ function expect(cond, msg) {
         expect((await cp.getByTestId('cook-menu').count()) === 1, 'menu not shown from the link')
         expect((await cp.getByRole('link', { name: /वीडियो देखें|Watch how to make/ }).count()) > 0, 'no recipe video buttons')
         expect((await cp.getByRole('button', { name: /सुनें|Listen/ }).count()) > 0, 'no listen buttons')
+        // the cook makes one lot for the house: no names, no per-person split, in the message or on screen
+        expect(!/Samridhi|Naina/.test(text.split('#/c/')[0]), 'WhatsApp message to the cook names who eats what')
+        const menuText = await cp.getByTestId('cook-menu').innerText()
+        expect(!/Samridhi|Naina/.test(menuText), 'cook menu shows who eats what')
+        // a step-by-step recipe, sized for the whole house
+        await cp.getByRole('button', { name: /^(विधि|Recipe):/ }).first().click()
+        await cp.getByTestId('recipe-sheet').waitFor({ timeout: 5000 })
+        expect((await cp.getByTestId('recipe-sheet').locator('ol li').count()) >= 1, 'recipe has no steps')
+        await cp.keyboard.press('Escape')
         const reply = await cp.getByRole('link', { name: /बन गया|Done/ }).getAttribute('href')
         expect(reply.startsWith('https://wa.me/'), 'done button does not open WhatsApp')
         // the house link: on a phone that has never seen Rasoi, it is the cook's whole sign-up

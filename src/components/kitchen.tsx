@@ -1,4 +1,5 @@
-import { CalendarOff, Copy, MessageCircle, Moon, Play, Plus, Square, Trash2, Volume2, X } from 'lucide-react'
+import { BookOpenTextIcon, ChefHatIcon, SpeakerHighIcon, YoutubeLogoIcon } from '@phosphor-icons/react'
+import { CalendarOff, Copy, MessageCircle, Moon, Plus, Square, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SLOT_META } from '@/app/meta'
 import { Button } from '@/components/ui/button'
@@ -14,19 +15,25 @@ import {
   SLOT_HI,
   dayLabel,
   dishName,
+  dishIngredients,
+  dishKey,
   dishSpeech,
+  ingredientText,
   fmtTime,
-  perLine,
   qtyText,
+  recipeFor,
+  recipeSpeech,
   soakText,
   type CookDay,
+  type CookDish,
   usesLine,
   videoUrl,
   visitLabel,
   visitSpeech,
   whatsappUrl,
 } from '@/lib/kitchen'
-import { useSpeech } from '@/lib/speech'
+import { useSpeech, type SpeechPart } from '@/lib/speech'
+import { IconTile, MEAL_ICON } from './icons'
 import { cn } from '@/lib/utils'
 import { copyText } from '@/screens/Invite'
 import { useToast } from './Toast'
@@ -34,12 +41,14 @@ import { useToast } from './Toast'
 /* ——————————— The cook's menu for one day ——————————— */
 
 /**
- * Made to be followed without reading: a picture and a big number for every dish,
- * a listen button that reads it aloud, and a recipe video one tap away.
+ * Made to be followed without reading: a picture and one big number per dish
+ * (the total for the whole house, never who eats what), a listen button that
+ * reads it in simple sentences, a step-by-step recipe and a video one tap away.
  */
 export function CookDayView({ day, lang }: { day: CookDay; lang: CookLanguage }) {
   const hi = lang === 'hi'
-  const { supported, speaking, speak } = useSpeech()
+  const sp = useSpeech()
+  const [recipe, setRecipe] = useState<CookDish | null>(null)
 
   if (day.off) {
     return (
@@ -53,63 +62,60 @@ export function CookDayView({ day, lang }: { day: CookDay; lang: CookLanguage })
     )
   }
 
-  const Listen = ({ id, text, big }: { id: string; text: string; big?: boolean }) =>
-    supported ? (
-      <button
-        onClick={() => speak(id, text, lang)}
-        aria-label={hi ? 'सुनें' : 'Listen'}
-        aria-pressed={speaking === id}
-        className={cn(
-          'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full font-semibold transition active:scale-95 focus-ring',
-          big ? 'h-11 px-4 text-[15px]' : 'h-10 w-10',
-          speaking === id ? 'bg-clay text-clay-on' : 'bg-sand text-ink',
-        )}
-      >
-        {speaking === id ? <Square size={big ? 15 : 14} fill="currentColor" /> : <Volume2 size={big ? 18 : 17} />}
-        {big && (speaking === id ? (hi ? 'रोकें' : 'Stop') : hi ? 'सुनें' : 'Listen')}
-      </button>
-    ) : null
-
   return (
     <div className="space-y-4" data-testid="cook-menu">
+      {sp.supported && <VoiceBar sp={sp} lang={lang} />}
       {day.visits.map((v, vi) => (
-        <section key={vi} className="overflow-hidden rounded-3xl bg-card shadow-soft">
-          <header className="flex items-center gap-3 border-b border-line/70 px-4 py-3">
+        <section key={vi} className="overflow-hidden rounded-[22px] bg-card shadow-soft">
+          <header className="flex items-center gap-3 px-4 pb-3 pt-4">
+            <IconTile icon={ChefHatIcon} tone="bg-clay" size={44} />
             <div className="min-w-0 flex-1">
-              <h3 className="font-display text-[23px] font-bold leading-tight">{visitLabel(v, lang)}</h3>
+              <h3 className="text-[23px] font-bold leading-tight tracking-tight">{visitLabel(v, lang)}</h3>
               <p className="text-[15px] font-semibold text-ink-soft tabular">{fmtTime(v.time)}</p>
             </div>
-            <Listen id={`v${vi}`} text={visitSpeech(v, day, lang)} big />
+            <ListenButton sp={sp} id={`v${vi}`} parts={visitSpeech(v, day, lang, vi)} lang={lang} big label={hi ? 'सब सुनें' : 'Listen'} />
           </header>
-          {v.slots.every((s) => !s.dishes.length && !s.ready.length) && <p className="px-5 py-4 text-ink-mute">{hi ? 'कुछ नहीं' : 'Nothing planned'}</p>}
+          {v.slots.every((s) => !s.dishes.length && !s.ready.length) && <p className="px-5 pb-4 text-ink-mute">{hi ? 'कुछ नहीं' : 'Nothing planned'}</p>}
           {v.slots.map((s) =>
             !s.dishes.length && !s.ready.length ? null : (
-              <div key={s.slot} className="border-t border-line/60 px-4 py-3.5 first-of-type:border-t-0">
-                <p className="mb-2.5 flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.08em] text-ink-soft">
-                  <span className={cn('h-2.5 w-2.5 rounded-full', SLOT_META[s.slot].dot)} />
+              <div key={s.slot} className="border-t border-line/60 px-4 py-3.5">
+                <p className={cn('mb-3 flex items-center gap-2 text-[16px] font-bold', SLOT_META[s.slot].text)}>
+                  <IconTile icon={MEAL_ICON[s.slot]} tone={SLOT_META[s.slot].dot} size={26} />
                   {hi ? SLOT_HI[s.slot] : SLOT_EN[s.slot]}
-                  {s.time && <span className="font-semibold normal-case tracking-normal text-ink-mute">· {hi ? 'खाने का समय' : 'eat at'} {fmtTime(s.time)}</span>}
+                  {s.time && <span className="text-[14px] font-semibold text-ink-mute">· {hi ? 'खाने का समय' : 'eat at'} {fmtTime(s.time)}</span>}
                 </p>
                 {s.dishes.length === 0 && <p className="text-[16px] text-ink-soft">{hi ? 'कुछ पकाना नहीं है' : 'Nothing to cook'}</p>}
-                <ul className="space-y-3.5">
+                <ul className="space-y-2.5">
                   {s.dishes.map((d) => {
+                    const key = dishKey(vi, s.slot, d.id)
+                    const reading = sp.partKey === key
                     const note = [usesLine(d, lang), hi ? d.noteHi : d.note].filter(Boolean).join(' · ')
-                    const per = perLine(d, day.people, lang)
                     return (
-                      <li key={d.id} className="flex gap-3">
+                      <li key={d.id} className={cn('-mx-2 flex gap-3 rounded-2xl px-2 py-2 transition-colors', reading && 'bg-clay-soft')} data-testid="cook-dish">
                         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-sand text-[30px] leading-none" aria-hidden>
                           {d.emoji}
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-baseline justify-between gap-2">
                             <span className={cn('text-[19px] font-semibold leading-snug', d.optional && 'text-ink-soft')}>{dishName(d, lang)}</span>
-                            <span className="shrink-0 text-[21px] font-bold tabular">{qtyText(d.total, d.unit, lang)}</span>
+                            <span className="shrink-0 text-[22px] font-bold tabular">{qtyText(d.total, d.unit, lang)}</span>
                           </div>
-                          {d.optional && <p className="text-[13px] font-medium text-ink-mute">{hi ? 'अगर चाहिए' : 'optional'}</p>}
-                          {per && <p className="text-[14px] text-ink-soft">{per}</p>}
-                          {note && <p className="text-[14px] text-ink-mute">{note}</p>}
-                          <div className="mt-2 flex items-center gap-2">
-                            <Listen id={`${vi}-${s.slot}-${d.id}`} text={dishSpeech(d, day.people, lang)} />
+                          {d.optional && <p className="text-[13px] font-medium text-ink-mute">{hi ? 'अगर कोई माँगे' : 'only if asked'}</p>}
+                          {note && <p className="text-[14px] text-ink-soft">{note}</p>}
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <ListenButton sp={sp} id={key} parts={dishSpeech(d, lang, key)} lang={lang} />
+                            {recipeFor(d.id) && (
+                              <button
+                                onClick={() => {
+                                  sp.stop()
+                                  setRecipe(d)
+                                }}
+                                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-sand px-3.5 text-[14px] font-semibold text-ink transition active:scale-95 focus-ring"
+                                aria-label={`${hi ? 'विधि' : 'Recipe'}: ${dishName(d, lang)}`}
+                              >
+                                <BookOpenTextIcon size={17} weight="fill" className="text-meal-dinner" /> {hi ? 'विधि' : 'Recipe'}
+                              </button>
+                            )}
                             <a
                               href={videoUrl(d, lang)}
                               target="_blank"
@@ -117,7 +123,7 @@ export function CookDayView({ day, lang }: { day: CookDay; lang: CookLanguage })
                               className="inline-flex h-10 items-center gap-1.5 rounded-full bg-sand px-3.5 text-[14px] font-semibold text-ink transition active:scale-95 focus-ring"
                               aria-label={`${hi ? 'वीडियो देखें' : 'Watch how to make'} ${dishName(d, lang)}`}
                             >
-                              <Play size={15} fill="currentColor" /> {hi ? 'वीडियो' : 'Video'}
+                              <YoutubeLogoIcon size={17} weight="fill" className="text-danger" /> {hi ? 'वीडियो' : 'Video'}
                             </a>
                           </div>
                         </div>
@@ -126,7 +132,7 @@ export function CookDayView({ day, lang }: { day: CookDay; lang: CookLanguage })
                   })}
                 </ul>
                 {s.ready.length > 0 && (
-                  <p className="mt-3 text-[14px] text-ink-mute">
+                  <p className="mt-3 text-[15px] text-ink-soft">
                     {hi ? 'साथ में दें' : 'Also serve'}: {s.ready.map((f) => dishName(f, lang)).join(', ')}
                   </p>
                 )}
@@ -136,13 +142,146 @@ export function CookDayView({ day, lang }: { day: CookDay; lang: CookLanguage })
         </section>
       ))}
       {day.soak.length > 0 && (
-        <div className="flex items-center gap-3 rounded-2xl bg-clay-soft px-4 py-3.5 text-clay-deep">
+        <div className="flex items-center gap-3 rounded-[20px] bg-clay-soft px-4 py-3.5 text-clay-deep">
           <Moon size={22} className="shrink-0" />
           <p className="flex-1 text-[16px] font-semibold leading-snug">{soakText(day, lang)}</p>
-          <Listen id="soak" text={soakText(day, lang)} />
+          <ListenButton sp={sp} id="soak" parts={soakText(day, lang)} lang={lang} />
         </div>
       )}
+      <RecipeSheet dish={recipe} lang={lang} sp={sp} onClose={() => setRecipe(null)} />
     </div>
+  )
+}
+
+type Speech = ReturnType<typeof useSpeech>
+
+function ListenButton({ sp, id, parts, lang, big, label }: { sp: Speech; id: string; parts: string | SpeechPart[]; lang: CookLanguage; big?: boolean; label?: string }) {
+  if (!sp.supported) return null
+  const hi = lang === 'hi'
+  const on = sp.speaking === id
+  return (
+    <button
+      onClick={() => sp.speak(id, parts, lang)}
+      aria-label={label ?? (hi ? 'सुनें' : 'Listen')}
+      aria-pressed={on}
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full font-semibold transition active:scale-95 focus-ring',
+        big ? 'h-12 px-4 text-[15px]' : 'h-10 px-3.5 text-[14px]',
+        on ? 'bg-clay text-clay-on' : big ? 'bg-clay-soft text-clay-deep' : 'bg-sand text-ink',
+      )}
+    >
+      {on ? <Square size={big ? 15 : 14} fill="currentColor" /> : <SpeakerHighIcon size={big ? 20 : 17} weight="fill" className={big ? '' : 'text-clay'} />}
+      {on ? (hi ? 'रोकें' : 'Stop') : label ?? (hi ? 'सुनें' : 'Listen')}
+    </button>
+  )
+}
+
+/** Speed of the voice, and a hint when the phone has no Hindi voice installed. */
+function VoiceBar({ sp, lang }: { sp: Speech; lang: CookLanguage }) {
+  const hi = lang === 'hi'
+  return (
+    <div className="rounded-[20px] bg-card px-4 py-3 shadow-soft">
+      <div className="flex items-center gap-3">
+        <SpeakerHighIcon size={20} weight="fill" className="shrink-0 text-clay" />
+        <span className="flex-1 text-[15px] font-semibold">{hi ? 'आवाज़ की रफ़्तार' : 'Voice speed'}</span>
+        <div className="flex rounded-full bg-sand p-1" role="radiogroup" aria-label={hi ? 'आवाज़ की रफ़्तार' : 'Voice speed'}>
+          {(['slow', 'normal'] as const).map((r) => (
+            <button
+              key={r}
+              role="radio"
+              aria-checked={sp.rate === r}
+              onClick={() => sp.setRate(r)}
+              className={cn('h-9 rounded-full px-3.5 text-[14px] font-semibold transition', sp.rate === r ? 'bg-card text-ink shadow-soft' : 'text-ink-mute')}
+            >
+              {r === 'slow' ? (hi ? 'धीरे' : 'Slow') : hi ? 'सामान्य' : 'Normal'}
+            </button>
+          ))}
+        </div>
+      </div>
+      {sp.missingVoice(lang) && (
+        <p className="mt-2 text-[13px] leading-snug text-ink-mute">
+          {hi
+            ? 'इस फ़ोन में हिंदी आवाज़ नहीं मिली। Settings → Accessibility (या General management) → Text-to-speech में हिंदी आवाज़ डाउनलोड करें।'
+            : 'No Indian English voice on this phone. Add one in Settings → Accessibility → Text-to-speech (Android) or Spoken Content → Voices (iPhone).'}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Step-by-step recipe, sized for the whole house, read aloud one step at a time. */
+function RecipeSheet({ dish, lang, sp, onClose }: { dish: CookDish | null; lang: CookLanguage; sp: Speech; onClose: () => void }) {
+  const hi = lang === 'hi'
+  const r = dish ? recipeFor(dish.id) : undefined
+  const steps = r ? (hi ? r.hi : r.en) : []
+  const ing = dish ? dishIngredients(dish) : []
+  const id = dish ? `recipe-${dish.id}` : 'recipe'
+  return (
+    <Sheet
+      open={!!dish}
+      onOpenChange={(o) => {
+        if (!o) {
+          sp.stop()
+          onClose()
+        }
+      }}
+      title={dish ? `${dish.emoji} ${dishName(dish, lang)}` : ''}
+      description={dish ? `${hi ? 'पूरे घर के लिए' : 'For the whole house'}: ${qtyText(dish.total, dish.unit, lang)}` : undefined}
+      footer={
+        dish && (
+          <div className="flex gap-2">
+            {sp.supported && (
+              <Button size="lg" block onClick={() => sp.speak(id, recipeSpeech(dish, lang), lang)}>
+                {sp.speaking === id ? <Square size={15} fill="currentColor" /> : <SpeakerHighIcon size={20} weight="fill" />}
+                {sp.speaking === id ? (hi ? 'रोकें' : 'Stop') : hi ? 'विधि सुनें' : 'Listen to the steps'}
+              </Button>
+            )}
+            <a
+              href={videoUrl(dish, lang)}
+              target="_blank"
+              rel="noreferrer"
+              className={cn('inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-sand px-5 text-[15px] font-semibold text-ink focus-ring', !sp.supported && 'flex-1')}
+            >
+              <YoutubeLogoIcon size={19} weight="fill" className="text-danger" /> {hi ? 'वीडियो' : 'Video'}
+            </a>
+          </div>
+        )
+      }
+    >
+      {dish && (
+        <div className="space-y-4 pb-2" data-testid="recipe-sheet">
+          {ing.length > 0 && (
+            <div>
+              <p className="mb-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-mute">{hi ? 'सामान (लगभग)' : 'You need (about)'}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {ing.map((i) => (
+                  <span key={i[0]} className="rounded-full bg-card px-3 py-1.5 text-[15px] font-semibold shadow-soft">
+                    {ingredientText(i, lang)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          <ol className="space-y-2">
+            {steps.map((t, i) => {
+              const on = sp.speaking === id && sp.partKey === `step-${i}`
+              return (
+                <li key={i}>
+                  <button
+                    onClick={() => sp.speak(`${id}-s${i}`, t, lang)}
+                    className={cn('flex w-full gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors', on || sp.speaking === `${id}-s${i}` ? 'bg-clay-soft' : 'bg-card')}
+                  >
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-clay text-[15px] font-bold text-clay-on tabular">{i + 1}</span>
+                    <span className="flex-1 text-[17px] leading-snug">{t}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+          {sp.supported && <p className="text-center text-[13px] text-ink-mute">{hi ? 'किसी भी स्टेप को दबाकर उसे दोबारा सुनें' : 'Tap any step to hear it again'}</p>}
+        </div>
+      )}
+    </Sheet>
   )
 }
 
