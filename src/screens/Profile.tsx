@@ -1,4 +1,5 @@
-import { ChevronRight, ClipboardCopy, ClipboardPaste, Copy, Info, LogOut, Pencil, RefreshCw, Repeat, RotateCcw, Smartphone, Sparkles, Trash2, UserPlus } from 'lucide-react'
+import { ChevronRight, Copy, Info, Pencil, UserPlus } from 'lucide-react'
+import { ArrowsLeftRightIcon, ClipboardTextIcon, ClockCounterClockwiseIcon, CopyIcon, DeviceMobileIcon, SignOutIcon, SparkleIcon, TrashIcon, UsersThreeIcon } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useDay } from '@/app/DayContext'
@@ -16,6 +17,7 @@ import { DataSheet, InstallSheet, useCopyData } from '@/components/AppSheets'
 import { useInstall } from '@/lib/install'
 import { resetAll, resetTips, signOut, switchUser, updateHouseholdName, updateProfile, updateSharing, updateUserName } from '@/data/repository'
 import type { Diet, Goal, PortionStyle, Profile } from '@/data/types'
+import { cn } from '@/lib/utils'
 import { useSession } from '@/hooks/useSession'
 import { todayISO } from '@/lib/dates'
 import { PORTION_LABEL, suggestTargets } from '@/lib/nutrition'
@@ -162,7 +164,7 @@ export function ProfileScreen() {
       <Section title="This device">
         {partner && (
           <ActionRow
-            icon={<Repeat size={17} />}
+            icon={<ArrowsLeftRightIcon weight="fill" />} tone="bg-chart-2"
             label={`Switch to ${partnerName}`}
             sub="For testing both people on one phone"
             onClick={() => {
@@ -175,7 +177,7 @@ export function ProfileScreen() {
           />
         )}
         <ActionRow
-          icon={<Sparkles size={17} />}
+          icon={<SparkleIcon weight="fill" />} tone="bg-meal-snack"
           label="Replay the welcome tips"
           onClick={() => {
             resetTips(me.id)
@@ -184,7 +186,7 @@ export function ProfileScreen() {
           }}
         />
         <ActionRow
-          icon={<LogOut size={17} />}
+          icon={<SignOutIcon weight="fill" />} tone="bg-ink-mute"
           label="Sign out on this device"
           sub="Your data stays in the household"
           onClick={() => {
@@ -196,19 +198,19 @@ export function ProfileScreen() {
 
       <Section id="app" title="App on your phone">
         <ActionRow
-          icon={<Smartphone size={17} />}
+          icon={<DeviceMobileIcon weight="fill" />} tone="bg-water"
           label={standalone && !IS_MOBILE_PAGE ? 'Rasoi is on your home screen' : 'Add Rasoi to your home screen'}
           sub={standalone && !IS_MOBILE_PAGE ? 'It updates itself and works offline' : 'An app icon that opens full screen and updates itself'}
           onClick={() => setSheet('install')}
         />
-        <ActionRow icon={<ClipboardCopy size={17} />} label="Copy my data" sub="To move it into the app or onto another phone" onClick={copy} />
-        <ActionRow icon={<ClipboardPaste size={17} />} label="Bring my data" sub="Paste data copied from another copy of Rasoi" onClick={() => setSheet('data')} />
-        {backup && <ActionRow icon={<RotateCcw size={17} />} label="Put back the previous data" sub={`What was here before the last demo, reset or import · ${backupWhen}`} onClick={() => setSheet('restore')} />}
+        <ActionRow icon={<CopyIcon weight="fill" />} tone="bg-chart-1" label="Copy my data" sub="To move it into the app or onto another phone" onClick={copy} />
+        <ActionRow icon={<ClipboardTextIcon weight="fill" />} tone="bg-chart-3" label="Bring my data" sub="Paste data copied from another copy of Rasoi" onClick={() => setSheet('data')} />
+        {backup && <ActionRow icon={<ClockCounterClockwiseIcon weight="fill" />} tone="bg-chart-2" label="Put back the previous data" sub={`What was here before the last demo, reset or import · ${backupWhen}`} onClick={() => setSheet('restore')} />}
       </Section>
 
       <Section title="Demo & data">
-        <ActionRow icon={<RefreshCw size={17} />} label="Load demo household" sub="Samridhi & Naina with two weeks of history" onClick={() => setSheet('demo')} />
-        <ActionRow icon={<Trash2 size={17} />} label="Reset all data" sub="Start again from the welcome screen" danger onClick={() => setSheet('reset')} />
+        <ActionRow icon={<UsersThreeIcon weight="fill" />} tone="bg-clay" label="Load demo household" sub="Samridhi & Naina with two weeks of history" onClick={() => setSheet('demo')} />
+        <ActionRow icon={<TrashIcon weight="fill" />} label="Reset all data" sub="Start again from the welcome screen" danger onClick={() => setSheet('reset')} />
       </Section>
 
       <p className="mx-1 mt-6 flex gap-2 text-[12px] leading-relaxed text-ink-mute">
@@ -320,10 +322,13 @@ function ToggleRow({ label, sub, checked, onChange }: { label: string; sub?: str
   )
 }
 
-function ActionRow({ icon, label, sub, onClick, danger }: { icon: ReactNode; label: string; sub?: string; onClick: () => void; danger?: boolean }) {
+/** A settings row: white filled glyph on a coloured rounded square, as in iOS Settings. */
+function ActionRow({ icon, label, sub, onClick, danger, tone = 'bg-ink-mute' }: { icon: ReactNode; label: string; sub?: string; onClick: () => void; danger?: boolean; tone?: string }) {
   return (
     <button onClick={onClick} className="flex w-full items-center gap-3 border-t border-line/60 px-4 py-3 text-left transition first:border-t-0 hover:bg-sand/40">
-      <span className={danger ? 'text-danger' : 'text-ink-soft'}>{icon}</span>
+      <span className={cn('grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[8px] text-card [&_svg]:h-[18px] [&_svg]:w-[18px]', danger ? 'bg-danger' : tone)} aria-hidden>
+        {icon}
+      </span>
       <span className="min-w-0 flex-1">
         <span className={`block text-[15px] font-semibold ${danger ? 'text-danger' : ''}`}>{label}</span>
         {sub && <span className="block text-[13px] text-ink-mute">{sub}</span>}

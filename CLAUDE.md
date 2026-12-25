@@ -83,16 +83,18 @@ Shared 7-day meal planner + food tracker for two people (Samridhi and Naina). Re
 - Never include kaddu, matar paneer, plain soy-bean sabzi, unfamiliar regional vegetable names or complicated recipes. Lauki never as a shared meal. Aloo only paired with another veg.
 - Paneer as bhurji / kadai / tikka / chilla topping / curd-cashew dip. Soy as keema / crispy chunks / cutlets.
 - Numbers are estimates — always say so; never medical advice. No guilt language. Don't encourage daily weighing.
-- Design (Dec 2026, user asked for "modern like Apple Health"): iOS grouped grey background, white borderless cards, system font, one pink-red accent (`clay` token, Health's colour), coloured category headers, mobile-first, one-hand use. Light and dark (true black) themes come from tokens in `src/index.css` — never hard-code a colour.
+- Design (Dec 2026, user asked for "modern like Apple Health"): iOS grouped grey background, white borderless cards, system font, one pink-red accent (`clay` token, Health's colour), coloured category headers, mobile-first, one-hand use. **Light theme only** (user asked, Dec 2026): a phone in dark mode still gets the light theme; the smoke test checks this. Colours come from tokens in `src/index.css` — never hard-code a colour.
 
 ## Visual language (Apple Health style, Dec 2026)
 
-- **Surfaces**: `paper` = #F2F2F7 (black in dark), `card` = white (#1C1C1E in dark), cards have **no border and no real shadow** (`shadow-soft` is near-invisible). Radii: `rounded-[20px]` list cards, `rounded-[22px]` hero; `3xl` = 22px.
+- **Surfaces**: `paper` = #F2F2F7, `card` = white, cards have **no border and no real shadow** (`shadow-soft` is near-invisible). Radii: `rounded-[20px]` list cards, `rounded-[22px]` hero; `3xl` = 22px.
 - **Type**: system font stack (SF Pro on Apple, Roboto elsewhere), no web fonts. Screen titles are iOS large titles: `text-[34px] font-bold tracking-[-0.025em]`, not `font-display`. `font-display` = SF Pro Rounded, bold, only for big numbers.
+- **Icons**: category icons are **Phosphor** (`@phosphor-icons/react`, import the `…Icon` names) with `weight="fill"`, like SF Symbols. `IconTile` (`src/components/icons.tsx`) = white filled glyph on a solid coloured rounded square (iOS Settings style): meals (`MEAL_ICON`: sunrise, bowl, cookie, moon with stars, on `SLOT_META[slot].dot`), the cook strip, Profile rows (`ActionRow` `tone`), Add-food tiles, install card. The tab bar uses Phosphor regular, filled when active. Small action glyphs (chevrons, plus, x, camera) stay lucide.
+- **Ticks** (`StatusCheck`, `tone`): filled in the meal's colour, like iOS Reminders.
 - **Card header** (the Health signature): coloured icon + coloured label, 15px semibold — Nutrition = `clay`, Movement = `chart-3` (orange), Water = `water`, meals = `SLOT_META[slot].text`.
 - **Rings** (`Ring.tsx`): track is the ring's own colour at 16%. Home: outer = calories (`clay`), inner = protein (`c1`, green). Rings stop at full; centre says "kcal to go" or "over plan" (never alarming).
 - **Tab bar** (`BottomNav`): floating frosted capsule, active tab = clay icon + label on a `sand` capsule. "Add food" is the one clay-filled button and sits above the bar (`bottom-[calc(86px+…)]`).
-- **Charts**: calories = `clay`, protein = `c1`, steps = `c2`, active kcal = `c3`. `--c1/--c2/--c3` were validated with the dataviz `validate_palette.js` for light (#FFFFFF) and dark (#1C1C1E); re-run it if you change them.
+- **Charts**: calories = `clay`, protein = `c1`, steps = `c2`, active kcal = `c3`. `--c1/--c2/--c3` were validated with the dataviz `validate_palette.js` on the white card (#FFFFFF); re-run it if you change them.
 - **Home**: grey date caption + large date title → day strip → segmented person switch (`role="tab"`) → Nutrition rings card → Movement + Water tiles → meal cards (coloured meal name, compact rows, kcal/protein on the right is the edit button "Edit <food>") → "The day in short" as a section of white insight rows.
 - **Week → Plan**: one day at a time (day picker, `week-day-pill`), four meal cards, then "The week at a glance" (main dish first, staples as "· with rice").
 - **Progress**: sticky Overview / Food / Movement / Body switch. Big tiles carry 7 tiny bars against a dashed goal. Tests visit every section.

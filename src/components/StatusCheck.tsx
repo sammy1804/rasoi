@@ -5,8 +5,18 @@ import { cn } from '@/lib/utils'
 type S = LogStatus | 'planned'
 
 /** Large, friendly checkbox with four states: ○ planned · ✓ eaten · ◐ partial · × skipped */
+/** Tick colours per meal (full class names so Tailwind keeps them). */
+const TONE = {
+  ink: { border: 'border-ink', bg: 'bg-ink' },
+  breakfast: { border: 'border-meal-breakfast', bg: 'bg-meal-breakfast' },
+  lunch: { border: 'border-meal-lunch', bg: 'bg-meal-lunch' },
+  snack: { border: 'border-meal-snack', bg: 'bg-meal-snack' },
+  dinner: { border: 'border-meal-dinner', bg: 'bg-meal-dinner' },
+} as const
+
 export function StatusCheck({
   status,
+  tone = 'ink',
   onClick,
   onLongPress,
   disabled,
@@ -19,7 +29,9 @@ export function StatusCheck({
   disabled?: boolean
   label: string
   pulse?: boolean
+  tone?: keyof typeof TONE
 }) {
+  const t = TONE[tone]
   let timer: ReturnType<typeof setTimeout> | undefined
   let long = false
   const start = () => {
@@ -56,8 +68,8 @@ export function StatusCheck({
         className={cn(
           'relative grid h-7 w-7 place-items-center rounded-full border-2 transition-colors duration-200',
           status === 'planned' && 'border-line bg-card',
-          status === 'eaten' && 'border-ink bg-ink',
-          status === 'partial' && 'border-ink bg-card',
+          status === 'eaten' && cn(t.border, t.bg),
+          status === 'partial' && cn(t.border, 'bg-card'),
           status === 'skipped' && 'border-line bg-sand',
           pulse && status === 'planned' && 'border-clay',
         )}
@@ -70,7 +82,7 @@ export function StatusCheck({
               <motion.path
                 d="M5 12.5l4.2 4.2L19 7"
                 fill="none"
-                stroke="rgb(var(--paper))"
+                stroke="rgb(var(--card))"
                 strokeWidth={3}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -88,7 +100,7 @@ export function StatusCheck({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
             >
-              <span className="absolute inset-y-0 left-0 w-1/2 bg-ink" />
+              <span className={cn('absolute inset-y-0 left-0 w-1/2', t.bg)} />
             </motion.span>
           )}
           {status === 'skipped' && (

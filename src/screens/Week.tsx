@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowLeftRight, ChevronDown, ChevronRight, Cookie, Moon, Plus, RotateCcw, Sun, Sunrise, Trash2 } from 'lucide-react'
+import { ArrowLeftRight, ChevronDown, ChevronRight, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CookPanel } from './Kitchen'
@@ -7,6 +7,7 @@ import { BudgetPanel, GroceriesPanel } from './Groceries'
 import { useDay } from '@/app/DayContext'
 import { SLOT_META } from '@/app/meta'
 import { AddFoodSheet } from '@/components/AddFoodSheet'
+import { IconTile, MEAL_ICON } from '@/components/icons'
 import { Avatar } from '@/components/Avatar'
 import { stepFor } from '@/components/LogSheet'
 import { useToast } from '@/components/Toast'
@@ -221,7 +222,6 @@ function WeekPlan() {
   )
 }
 
-const SLOT_ICON: Record<MealSlot, typeof Sun> = { breakfast: Sunrise, lunch: Sun, snack: Cookie, dinner: Moon }
 
 /** The dish that makes the meal, e.g. "Aloo + beans · with rice": staples (rice, chapati) go last. */
 function mainDish(meal: Meal | undefined, foods: Record<string, Food>): string {
@@ -243,7 +243,6 @@ function plannedKcal(meal: Meal | undefined, member: HouseholdMember, db: DB, da
 
 function PlanMealCard({ slot, meal, mode, member, db, date, onOpen, label }: { slot: MealSlot; meal?: Meal; mode: 'shared' | 'mine'; member: HouseholdMember; db: DB; date: string; onOpen: () => void; label: string }) {
   const meta = SLOT_META[slot]
-  const Icon = SLOT_ICON[slot]
   const foods = allFoods(db)
   let rows: { key: string; name: string; qty?: string; muted?: boolean; swap?: boolean }[] = []
   if (meal && mode === 'shared') {
@@ -265,11 +264,9 @@ function PlanMealCard({ slot, meal, mode, member, db, date, onOpen, label }: { s
   return (
     <button onClick={onOpen} aria-label={label} className="block w-full overflow-hidden rounded-[20px] bg-card text-left shadow-soft transition hover:border-ink/20 active:scale-[0.995] focus-ring">
       <span className="flex items-center gap-3 px-3.5 pb-1.5 pt-3">
-        <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-2xl', meta.soft, meta.text)}>
-          <Icon size={17} strokeWidth={2.2} />
-        </span>
+        <IconTile icon={MEAL_ICON[slot]} tone={meta.dot} size={34} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold leading-tight">{meta.label}</span>
+          <span className={cn('block text-[15px] font-semibold leading-tight', meta.text)}>{meta.label}</span>
           <span className="block text-[12px] text-ink-mute tabular">
             {meta.time}
             {kcal > 0 && ` · ≈ ${fmtNum(kcal)} kcal`}

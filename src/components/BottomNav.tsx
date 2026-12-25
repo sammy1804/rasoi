@@ -1,14 +1,14 @@
 import { motion } from 'framer-motion'
-import { BarChart3, CalendarDays, House, NotebookPen, UserRound } from 'lucide-react'
+import { CalendarDotsIcon, ChartBarIcon, HouseIcon, NotePencilIcon, UserCircleIcon } from '@phosphor-icons/react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 
 const TABS = [
-  { to: '/', label: 'Home', icon: House },
-  { to: '/week', label: 'Week', icon: CalendarDays },
-  { to: '/log', label: 'Log', icon: NotebookPen },
-  { to: '/progress', label: 'Progress', icon: BarChart3 },
-  { to: '/profile', label: 'Profile', icon: UserRound },
+  { to: '/', label: 'Home', icon: HouseIcon },
+  { to: '/week', label: 'Week', icon: CalendarDotsIcon },
+  { to: '/log', label: 'Log', icon: NotePencilIcon },
+  { to: '/progress', label: 'Progress', icon: ChartBarIcon },
+  { to: '/profile', label: 'Profile', icon: UserCircleIcon },
 ]
 
 /** A floating glass tab bar (iOS style: tinted active tab on a soft capsule), inset from the screen edges so it reads as one object under the thumb. */
@@ -27,7 +27,7 @@ export function BottomNav() {
                 className={cn('relative flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-colors focus-ring', active ? 'text-clay' : 'text-ink hover:text-ink-soft')}
               >
                 {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-sand" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
-                <Icon size={20} strokeWidth={active ? 2.4 : 2} className="relative" />
+                <Icon size={24} weight={active ? 'fill' : 'regular'} className="relative" />
                 <span className="relative">{t.label}</span>
               </NavLink>
             </li>

@@ -3,7 +3,7 @@
  * Run with `npm run smoke` (builds dist-mobile first). Exits non-zero on any failure.
  *
  * Covers: onboarding as Samridhi → invite code → sign out → join as Naina by code,
- * ticking, partial portions, adding food, the demo household, every tab, dark mode,
+ * ticking, partial portions, adding food, the demo household, every tab, light-only theme,
  * and horizontal overflow at 360px.
  */
 const { spawn } = require('node:child_process')
@@ -305,13 +305,15 @@ function expect(cond, msg) {
     })
     await ctx.close()
 
-    await step('No sideways scrolling at 360px (light and dark)', async () => {
+    await step('No sideways scrolling at 360px; a dark-mode phone still gets the light theme', async () => {
       for (const colorScheme of ['light', 'dark']) {
         const c = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, colorScheme })
         const p = await c.newPage()
         watch(p)
         await p.goto(URL)
         await p.getByRole('button', { name: 'Try demo' }).click()
+        const bg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor)
+        expect(bg === 'rgb(242, 242, 247)', `${colorScheme} phone: page background is ${bg}, expected the light theme`)
         const check = async (label) => {
           await p.waitForTimeout(300)
           const sw = await p.evaluate(() => document.documentElement.scrollWidth)

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
-import { ArrowLeftRight, Camera, Check, ChefHat, Cookie, Droplet, Eye, Flame, Footprints, Leaf, Lock, MessageCircle, Minus, Moon, Plus, Sparkles, Sun, Sunrise, UserPlus, X } from 'lucide-react'
+import { ArrowLeftRight, Camera, Check, Eye, Leaf, Lock, MessageCircle, Minus, Plus, Sparkles, UserPlus, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useDay } from '@/app/DayContext'
@@ -12,6 +12,8 @@ import { getPhoto } from '@/data/photos'
 import { Avatar } from '@/components/Avatar'
 import { DayStrip } from '@/components/DayStrip'
 import { Rings } from '@/components/Ring'
+import { IconTile, MEAL_ICON } from '@/components/icons'
+import { ChefHatIcon, DropIcon, FireIcon, SneakerMoveIcon } from '@phosphor-icons/react'
 import { LogSheet, MiniStatus, type LogTarget } from '@/components/LogSheet'
 import { StatusCheck } from '@/components/StatusCheck'
 import { useToast } from '@/components/Toast'
@@ -303,7 +305,7 @@ function MovementCard({ view, member, readOnly, onOpen, compact }: { view: DayVi
     >
       <span className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[15px] font-semibold text-chart-3">
-          <Footprints size={17} strokeWidth={2.4} />
+          <SneakerMoveIcon size={19} weight="fill" />
           Movement
         </span>
         {!readOnly && <Plus size={17} className="text-ink-mute" />}
@@ -322,7 +324,7 @@ function MovementCard({ view, member, readOnly, onOpen, compact }: { view: DayVi
           <ProgressBar value={a.steps} max={goal} className="mt-2.5 h-1.5" barClassName="bg-chart-3" />
           <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-ink-soft tabular">
             <span className="inline-flex items-center gap-1">
-              <Flame size={13} className="text-clay" /> {fmtNum(a.total)} kcal active
+              <FireIcon size={13} weight="fill" className="text-clay" /> {fmtNum(a.total)} kcal active
             </span>
             {workouts.slice(0, compact ? 1 : 3).map((w) => (
               <span key={w.id} className="inline-flex items-center gap-1 rounded-full bg-sand px-2 py-0.5">
@@ -344,10 +346,8 @@ function KitchenStrip({ cook, date }: { cook: Cook; date: ISODate }) {
   const isToday = date === todayISO()
   const msg = cookMessage(buildCookDay(db, cook, date))
   return (
-    <div className={cn('mt-3 flex items-center gap-3 rounded-2xl border px-3 py-2.5', off.off ? 'border-clay/30 bg-clay-soft' : 'border-line/80 bg-card')} data-testid="kitchen-strip">
-      <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full', off.off ? 'bg-clay text-clay-on' : 'bg-sand text-ink-soft')}>
-        <ChefHat size={17} />
-      </span>
+    <div className={cn('mt-3 flex items-center gap-3 rounded-2xl border px-3 py-2.5', off.off ? 'border-clay/30 bg-clay-soft' : 'border-transparent bg-card')} data-testid="kitchen-strip">
+      <IconTile icon={ChefHatIcon} tone={off.off ? 'bg-clay' : 'bg-chart-3'} size={34} />
       <button onClick={() => navigate('/week', { state: { section: 'cook' } })} className="min-w-0 flex-1 text-left">
         <span className={cn('block truncate text-[14px] font-semibold', off.off && 'text-clay-deep')}>
           {off.off ? `${cook.name} is off ${isToday ? 'today' : 'tomorrow'}` : `${cook.name} · ${cook.visits.map((v) => fmtTime(v.time)).join(' & ')}`}
@@ -401,7 +401,7 @@ function TodayHero({ view, member, isMine, name, showCalories, showProtein, ramp
     <section className="mt-3 rounded-[22px] bg-card p-4 shadow-soft" aria-label="Today’s progress">
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="flex min-w-0 items-center gap-1.5 text-[15px] font-semibold text-clay">
-          <Flame size={17} strokeWidth={2.4} className="shrink-0" />
+          <FireIcon size={19} weight="fill" className="shrink-0" />
           <span className="truncate">
             {isMine ? 'Nutrition' : `${name}’s day`} <span className="font-medium text-ink-mute">· {PORTION_LABEL[p.portionStyle]}</span>
           </span>
@@ -461,7 +461,7 @@ function TodayHero({ view, member, isMine, name, showCalories, showProtein, ramp
         <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-line/60 pt-3">
           {showCalories && view.target.adjust !== 0 && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-clay-soft px-2.5 py-1 text-[12px] font-medium text-clay-deep" data-testid="target-note">
-              <Flame size={12} /> {targetNote(view.target)}
+              <FireIcon size={12} weight="fill" /> {targetNote(view.target)}
             </span>
           )}
           {ramp && (
@@ -500,7 +500,6 @@ function PrivateStat({ label }: { label: string }) {
   )
 }
 
-const SLOT_ICON: Record<MealSlot, typeof Sun> = { breakfast: Sunrise, lunch: Sun, snack: Cookie, dinner: Moon }
 
 function MealSection({
   sl,
@@ -528,15 +527,12 @@ function MealSection({
   db: ReturnType<typeof useSession>['db']
 }) {
   const meta = SLOT_META[sl.slot]
-  const Icon = SLOT_ICON[sl.slot]
   const photos = [...new Set([...sl.planned.map((r) => r.log?.photoId), ...sl.extras.map((l) => l.photoId)].filter(Boolean))].map((id) => getPhoto(id)).filter(Boolean) as string[]
   const kcal = [...sl.planned.map((r) => r.log), ...sl.extras].reduce((sum, l) => sum + (l && l.status !== 'skipped' ? l.nutrients.kcal : 0), 0)
   return (
     <section aria-label={meta.label} data-testid={`slot-${sl.slot}`} className={cn('overflow-hidden rounded-[20px] border bg-card shadow-soft transition-colors', now && !sl.done ? 'border-clay/40' : 'border-transparent')}>
       <div className="flex items-center gap-3 px-3.5 pb-2 pt-3">
-        <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-2xl', meta.soft, meta.text)}>
-          <Icon size={19} strokeWidth={2.2} />
-        </span>
+        <IconTile icon={MEAL_ICON[sl.slot]} tone={meta.dot} size={38} />
         <div className="min-w-0 flex-1">
           <h3 className={cn('flex items-center gap-2 text-[16px] font-semibold leading-tight tracking-tight', meta.text)}>
             {meta.label}
@@ -590,7 +586,7 @@ function MealSection({
       )}
       <ul>
         {sl.planned.map((r) => (
-          <ItemRow key={r.item.id} r={r} readOnly={readOnly} pulse={pulseId === r.item.id} onTick={() => onTick(r)} onEdit={() => onEdit(r)} />
+          <ItemRow key={r.item.id} r={r} tone={sl.slot} readOnly={readOnly} pulse={pulseId === r.item.id} onTick={() => onTick(r)} onEdit={() => onEdit(r)} />
         ))}
         {sl.extras.map((l) => (
           <ExtraRow key={l.id} log={l} name={foodsName(l.foodId)} readOnly={readOnly} onEdit={() => onEditExtra(l)} db={db} />
@@ -630,7 +626,7 @@ function RowNumbers({ kcal, protein, skipped, label, readOnly, onEdit }: { kcal:
   )
 }
 
-function ItemRow({ r, readOnly, pulse, onTick, onEdit }: { r: PlannedRow; readOnly: boolean; pulse?: boolean; onTick: () => void; onEdit: () => void }) {
+function ItemRow({ r, tone, readOnly, pulse, onTick, onEdit }: { r: PlannedRow; tone: MealSlot; readOnly: boolean; pulse?: boolean; onTick: () => void; onEdit: () => void }) {
   const status = r.log?.status ?? 'planned'
   const n = r.log ? r.log.nutrients : nutrientsFor(r.food, r.portion.amount, r.portion.unit)
   const plannedQty = fmtQty(r.food, r.portion.amount, r.portion.unit)
@@ -638,7 +634,7 @@ function ItemRow({ r, readOnly, pulse, onTick, onEdit }: { r: PlannedRow; readOn
   const actualQty = r.log ? fmtQty(r.food, r.log.amount, r.log.unit) : ''
   return (
     <li className={cn('flex items-center gap-1 border-t border-line/60 pl-1.5 pr-2.5', r.optional && !r.log && 'bg-paper/50')}>
-      <StatusCheck status={status} onClick={onTick} onLongPress={readOnly ? undefined : onEdit} disabled={readOnly} label={`${r.food.name}: ${status === 'planned' ? 'mark as eaten' : 'mark as not eaten'}`} pulse={pulse && status === 'planned'} />
+      <StatusCheck status={status} tone={tone} onClick={onTick} onLongPress={readOnly ? undefined : onEdit} disabled={readOnly} label={`${r.food.name}: ${status === 'planned' ? 'mark as eaten' : 'mark as not eaten'}`} pulse={pulse && status === 'planned'} />
       <button onClick={readOnly ? undefined : onEdit} disabled={readOnly} className="min-w-0 flex-1 py-2.5 pl-1 text-left disabled:cursor-default">
         <span className={cn('flex flex-wrap items-center gap-x-1.5 text-[15px] font-semibold leading-snug transition-colors', status === 'skipped' && 'text-ink-mute line-through decoration-ink-mute/50', status === 'eaten' && 'text-ink-soft')}>
           {r.food.name}
@@ -747,7 +743,7 @@ function Water({ member, date, glasses }: { member: HouseholdMember; date: ISODa
     <div className="flex min-h-[132px] flex-col rounded-3xl bg-card p-4 shadow-soft">
       <span className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-[15px] font-semibold text-water">
-          <Droplet size={17} strokeWidth={2.4} />
+          <DropIcon size={19} weight="fill" />
           Water
         </span>
         <span className="flex gap-1">

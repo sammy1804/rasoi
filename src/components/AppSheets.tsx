@@ -1,4 +1,6 @@
-import { Check, ClipboardCopy, ClipboardPaste, Download, ExternalLink, MoreVertical, Share, Smartphone, SquarePlus, X } from 'lucide-react'
+import { DeviceMobileIcon } from '@phosphor-icons/react'
+import { IconTile } from '@/components/icons'
+import { Check, ClipboardCopy, ClipboardPaste, Download, ExternalLink, MoreVertical, Share, SquarePlus, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { IS_MOBILE_PAGE, publicBase } from '@/app/target'
 import { Button } from '@/components/ui/button'
@@ -305,9 +307,7 @@ export function InstallCard() {
   return (
     <>
       <div className="mt-3 flex items-center gap-3 rounded-2xl bg-card px-3 py-2.5" data-testid="install-card">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-clay-soft text-clay">
-          <Smartphone size={19} />
-        </span>
+<IconTile icon={DeviceMobileIcon} tone="bg-water" size={38} />
         <button onClick={() => setOpen(true)} className="min-w-0 flex-1 text-left">
           <span className="block text-[15px] font-semibold">Get Rasoi on your home screen</span>
           <span className="block text-[13px] text-ink-mute">An app icon that opens full screen and updates itself</span>

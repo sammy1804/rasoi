@@ -1,5 +1,7 @@
+import { ChefHatIcon, PlusCircleIcon } from '@phosphor-icons/react'
+import { IconTile } from '@/components/icons'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ChefHat, ChevronRight, Plus, Search, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Plus, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SLOT_META, slotForNow } from '@/app/meta'
 import { Button } from '@/components/ui/button'
@@ -225,11 +227,11 @@ export function AddFoodSheet({
                 view === 'search' && (
                   <div className="mb-4 grid grid-cols-2 gap-2">
                     <button onClick={() => setView('custom')} className="flex items-center gap-2.5 rounded-2xl border border-line bg-card p-3 text-left transition hover:border-ink/20 focus-ring">
-                      <span className="grid h-9 w-9 place-items-center rounded-xl bg-sand"><Plus size={18} /></span>
+                      <IconTile icon={PlusCircleIcon} tone="bg-chart-2" size={34} />
                       <span className="text-[13px] font-semibold leading-tight">Custom<br /><span className="font-medium text-ink-mute">food</span></span>
                     </button>
                     <button onClick={() => setView('recipe')} className="flex items-center gap-2.5 rounded-2xl border border-line bg-card p-3 text-left transition hover:border-ink/20 focus-ring">
-                      <span className="grid h-9 w-9 place-items-center rounded-xl bg-clay-soft text-clay-deep"><ChefHat size={18} /></span>
+                      <IconTile icon={ChefHatIcon} tone="bg-chart-3" size={34} />
                       <span className="text-[13px] font-semibold leading-tight">Homemade<br /><span className="font-medium text-ink-mute">recipe</span></span>
                     </button>
                   </div>

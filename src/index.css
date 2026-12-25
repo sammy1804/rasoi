@@ -32,41 +32,6 @@
   color-scheme: light;
 }
 
-/* Dark: true black like iOS, cards lifted to #1C1C1E. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --paper: 0 0 0; --card: 28 28 30; --sand: 44 44 46; --line: 52 52 55;
-    --ink: 255 255 255; --ink-soft: 215 215 220; --ink-mute: 152 152 158;
-    --clay: 255 55 95; --clay-soft: 72 18 32; --clay-deep: 255 140 165;
-    --m-breakfast: 255 159 10; --m-lunch: 48 209 88; --m-lunch-text: 110 225 140; --m-snack: 191 90 242; --m-dinner: 110 108 240;
-    --water: 90 200 250; --water-fill: 64 156 255;
-    --danger: 255 105 97; --danger-bg: 72 20 20;
-    --h0-bg: 72 18 32; --h0-fg: 255 140 165; --h0-solid: 255 55 95;
-    --h1-bg: 36 36 80; --h1-fg: 170 168 255; --h1-solid: 110 108 240;
-    --h2-bg: 20 60 32; --h2-fg: 110 225 140; --h2-solid: 48 209 88;
-    --on-clay: 255 255 255;
-    --c1: 47 180 135; --c2: 125 122 255; --c3: 219 122 0;
-    --wa: 37 140 88;
-    --shadow: 0 0 0;
-    color-scheme: dark;
-  }
-}
-:root[data-theme='dark'] {
-  --paper: 0 0 0; --card: 28 28 30; --sand: 44 44 46; --line: 52 52 55;
-    --ink: 255 255 255; --ink-soft: 215 215 220; --ink-mute: 152 152 158;
-    --clay: 255 55 95; --clay-soft: 72 18 32; --clay-deep: 255 140 165;
-    --m-breakfast: 255 159 10; --m-lunch: 48 209 88; --m-lunch-text: 110 225 140; --m-snack: 191 90 242; --m-dinner: 110 108 240;
-    --water: 90 200 250; --water-fill: 64 156 255;
-    --danger: 255 105 97; --danger-bg: 72 20 20;
-    --h0-bg: 72 18 32; --h0-fg: 255 140 165; --h0-solid: 255 55 95;
-    --h1-bg: 36 36 80; --h1-fg: 170 168 255; --h1-solid: 110 108 240;
-    --h2-bg: 20 60 32; --h2-fg: 110 225 140; --h2-solid: 48 209 88;
-    --on-clay: 255 255 255;
-    --c1: 47 180 135; --c2: 125 122 255; --c3: 219 122 0;
-    --wa: 37 140 88;
-    --shadow: 0 0 0;
-    color-scheme: dark;
-}
 
 html, body, #root { height: 100%; }
 body {

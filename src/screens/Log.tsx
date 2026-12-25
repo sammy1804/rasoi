@@ -1,5 +1,7 @@
+import { ChefHatIcon } from '@phosphor-icons/react'
+import { IconTile, MEAL_ICON } from '@/components/icons'
 import { motion } from 'framer-motion'
-import { ChefHat, NotebookPen, Plus, Trash2 } from 'lucide-react'
+import { NotebookPen, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDay } from '@/app/DayContext'
@@ -112,8 +114,8 @@ export function LogScreen() {
             return (
               <section key={slot}>
                 <div className="mb-1.5 flex items-center gap-2 px-1">
-                  <span className={cn('h-2 w-2 rounded-full', SLOT_META[slot].dot)} />
-                  <h2 className="text-[15px] font-semibold">{SLOT_META[slot].label}</h2>
+                  <IconTile icon={MEAL_ICON[slot]} tone={SLOT_META[slot].dot} size={26} />
+                  <h2 className={cn('text-[15px] font-semibold', SLOT_META[slot].text)}>{SLOT_META[slot].label}</h2>
                   <span className="ml-auto text-[12px] font-semibold text-ink-mute tabular">{fmtNum(sk)} kcal</span>
                 </div>
                 <ul className="overflow-hidden rounded-2xl bg-card">
@@ -156,7 +158,7 @@ export function LogScreen() {
         </div>
         {myFoods.length === 0 ? (
           <div className="flex items-center gap-3 rounded-2xl bg-sand/60 px-4 py-4 text-sm text-ink-soft">
-            <ChefHat size={20} className="shrink-0 text-clay" />
+            <IconTile icon={ChefHatIcon} tone="bg-chart-3" size={34} />
             Save a homemade recipe once — like your paneer bhurji — and log it in one tap after that.
           </div>
         ) : (
